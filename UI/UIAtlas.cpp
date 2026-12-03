@@ -1,5 +1,7 @@
 #include <string>
 #include <cstring>
+#include <cstdlib>
+#include <utility>
 
 #include "Common/File/Path.h"
 #include "Common/File/FileUtil.h"
