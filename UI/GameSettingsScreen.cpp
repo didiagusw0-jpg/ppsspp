@@ -893,22 +893,25 @@ void GameSettingsScreen::CreateControlsSettings(UI::ViewGroup *controlsSettings)
 					if (!responseString || !*responseString)
 						return;
 					Path selected(responseString);
+					size_t size = 0;
+					uint8_t *data = File::ReadLocalFile(selected, &size);
+					if (!data)
+						return;
 					TouchSkin::Package package;
 					std::string error;
-					if (!TouchSkin::LoadPackageFromZip(selected, &package, &error)) {
-						System_Notify(SystemNotification::UI);
+					bool valid = TouchSkin::LoadPackageFromData(data, size, &package, &error);
+					if (!valid) {
+						delete[] data;
+						ERROR_LOG(Log::IO, "Touch skin import rejected: %s", error.c_str());
 						return;
 					}
-				// Keep the original validated archive so it can be listed and selected later.
+				// Keep the exact validated archive so it can be listed and selected later.
 				Path skinDirectory = GetSysDirectory(DIRECTORY_SYSTEM) / "touchskins";
 				if (!File::CreateDir(skinDirectory)) {
+					delete[] data;
 					ERROR_LOG(Log::IO, "Touch skin import: cannot create skin directory");
 					return;
 				}
-				size_t size = 0;
-				uint8_t *data = File::ReadLocalFile(selected, &size);
-				if (!data)
-					return;
 				Path destination = skinDirectory / (package.id + ".zip");
 				bool saved = File::WriteDataToFile(false, data, size, destination);
 				delete[] data;
