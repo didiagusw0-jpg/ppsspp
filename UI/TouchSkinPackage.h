@@ -94,6 +94,8 @@ inline bool LoadPackageFromZip(const std::string &zipPath, Package *package, std
 			*error = message;
 		return false;
 	};
+	if (error)
+		error->clear();
 	if (!package)
 		return fail("Invalid package output.");
 
@@ -123,10 +125,16 @@ inline bool LoadPackageFromZip(const std::string &zipPath, Package *package, std
 				break;
 			}
 			std::string name = st.name ? st.name : "";
+			// ZIPs commonly contain explicit directory records with a trailing slash.
+			bool directory = !name.empty() && name.back() == '/';
+			if (directory)
+				name.pop_back();
 			if (!IsSafeRelativePath(name)) {
 				if (error) *error = "ZIP contains an unsafe file path.";
 				break;
 			}
+			if (directory)
+				continue;
 			if (!entries.emplace(name, i).second) {
 				if (error) *error = "ZIP contains duplicate file paths.";
 				break;
