@@ -83,6 +83,7 @@ using namespace std::placeholders;
 #include "UI/MainScreen.h"
 #include "UI/Background.h"
 #include "UI/EmuScreen.h"
+#include "UI/UIAtlas.h"
 #include "UI/DevScreens.h"
 #include "UI/GameInfoCache.h"
 #include "UI/BaseScreens.h"
@@ -382,6 +383,12 @@ void EmuScreen::bootComplete() {
 		SaveState::Rescan(SaveState::GetGamePrefix(g_paramSFO));
 	} else {
 		g_Discord.SetPresenceGame(sc->T("Untitled PSP game"));
+	}
+
+	// Game-specific settings, including TouchSkinId, are active now.
+	// Rebuild the atlas so the selected game's button art is applied.
+	if (UIContext *ctx = screenManager()->getUIContext()) {
+		ctx->InvalidateAtlas();
 	}
 
 	UpdateUIState(UISTATE_INGAME);
