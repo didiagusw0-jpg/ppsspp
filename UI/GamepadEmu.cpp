@@ -171,6 +171,18 @@ bool MultiTouchButton::Touch(const TouchInput &input) {
 	return retval;
 }
 
+static u32 GetTouchIconColor(ImageID img) {
+	if (img == ImageID("I_TRIANGLE"))
+		return 0x36D66B;  // PlayStation green
+	if (img == ImageID("I_CIRCLE"))
+		return 0xE94B55;  // PlayStation red
+	if (img == ImageID("I_CROSS"))
+		return 0x3988E8;  // PlayStation blue
+	if (img == ImageID("I_SQUARE"))
+		return 0xE978B5;  // PlayStation pink
+	return 0xFFFFFF;
+}
+
 void MultiTouchButton::Draw(UIContext &dc) {
 	float opacity = std::max(g_gamepadOpacity, minimumAlpha_);
 	if (opacity <= 0.0f)
@@ -188,7 +200,7 @@ void MultiTouchButton::Draw(UIContext &dc) {
 
 	uint32_t colorBg = colorAlpha(GetButtonColor(), opacity);
 	uint32_t downBg = colorAlpha(0xFFFFFF, opacity * 0.5f);
-	uint32_t color = colorAlpha(0xFFFFFF, opacity);
+	uint32_t color = colorAlpha(GetTouchIconColor(img_), opacity);
 
 	if (IsDownVisually() && g_Config.iTouchButtonStyle == 2) {
 		if (bgImg_ != bgDownImg_)
