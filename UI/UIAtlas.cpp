@@ -204,6 +204,44 @@ static const ImageMeta g_uiImageIDs[] = {
 	{"I_ARCHIVE_ZIP", false},
 	{"I_ARCHIVE_7Z", false},
 	{"I_ARCHIVE_RAR", false},
+	// Dedicated skin-only atlas entries. Never replace native UI icons globally.
+	{"I_SKIN_TRIANGLE", true},
+	{"I_SKIN_CIRCLE", true},
+	{"I_SKIN_CROSS", true},
+	{"I_SKIN_SQUARE", true},
+	{"I_SKIN_START", true},
+	{"I_SKIN_SELECT", true},
+	{"I_SKIN_PAUSE", true},
+	{"I_SKIN_FAST_FORWARD", true},
+	{"I_SKIN_L", true},
+	{"I_SKIN_R", true},
+	{"I_SKIN_DIR", false},
+	{"I_SKIN_DIR_LINE", true},
+	{"I_SKIN_ARROW", false},
+	{"I_SKIN_STICK_BG", false},
+	{"I_SKIN_STICK_BG_LINE", true},
+	{"I_SKIN_STICK", false},
+	{"I_SKIN_STICK_LINE", true},
+	{"I_SKIN_CUSTOM_1", true},
+	{"I_SKIN_CUSTOM_2", true},
+	{"I_SKIN_CUSTOM_3", true},
+	{"I_SKIN_CUSTOM_4", true},
+	{"I_SKIN_CUSTOM_5", true},
+	{"I_SKIN_CUSTOM_6", true},
+	{"I_SKIN_CUSTOM_A", true},
+	{"I_SKIN_CUSTOM_B", true},
+	{"I_SKIN_CUSTOM_C", true},
+	{"I_SKIN_CUSTOM_D", true},
+	{"I_SKIN_CUSTOM_E", true},
+	{"I_SKIN_CUSTOM_F", true},
+	{"I_SKIN_CUSTOM_GEAR", true},
+	{"I_SKIN_CUSTOM_ROTATE_LEFT", true},
+	{"I_SKIN_CUSTOM_ROTATE_RIGHT", true},
+	{"I_SKIN_CUSTOM_ARROW_LEFT", true},
+	{"I_SKIN_CUSTOM_ARROW_RIGHT", true},
+	{"I_SKIN_CUSTOM_ARROW_UP", true},
+	{"I_SKIN_CUSTOM_ARROW_DOWN", true},
+	{"I_SKIN_CUSTOM_MORE", true},
 };
 
 static std::string PNGNameFromID(std::string_view id) {
@@ -480,36 +518,75 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 		TouchSkin::Package package;
 		std::string skinError;
 		if (TouchSkin::LoadPackageFromZip(skinPath, &package, &skinError) && package.id == g_Config.sTouchSkinId) {
-			static const std::pair<const char *, const char *> skinImageMap[] = {
-				{"triangle", "I_TRIANGLE"}, {"circle", "I_CIRCLE"},
-				{"cross", "I_CROSS"}, {"square", "I_SQUARE"},
-				{"start", "I_START"}, {"select", "I_SELECT"},
-				{"pause", "I_HAMBURGER"}, {"fast_forward", "I_FAST_FORWARD_LINE"},
-				{"l", "I_L"}, {"r", "I_R"},
-				{"dpad", "I_DIR"}, {"dpad_line", "I_DIR_LINE"}, {"dpad_arrow", "I_ARROW"},
-				{"analog_base", "I_STICK_BG"}, {"analog_base_line", "I_STICK_BG_LINE"},
-				{"analog_stick", "I_STICK"}, {"analog_stick_line", "I_STICK_LINE"},
-				// These atlas entries are used by PPSSPP's configurable combo/custom buttons.
-				{"custom_1", "I_1"}, {"custom_2", "I_2"}, {"custom_3", "I_3"},
-				{"custom_4", "I_4"}, {"custom_5", "I_5"}, {"custom_6", "I_6"},
-				{"custom_a", "I_A"}, {"custom_b", "I_B"}, {"custom_c", "I_C"},
-				{"custom_d", "I_D"}, {"custom_e", "I_E"}, {"custom_f", "I_F"},
-				{"custom_gear", "I_GEAR"}, {"custom_rotate_left", "I_ROTATE_LEFT"},
-				{"custom_rotate_right", "I_ROTATE_RIGHT"}, {"custom_arrow_left", "I_ARROW_LEFT"},
-				{"custom_arrow_right", "I_ARROW_RIGHT"}, {"custom_arrow_up", "I_ARROW_UP"},
-				{"custom_arrow_down", "I_ARROW_DOWN"}, {"custom_more", "I_THREE_DOTS"},
+			struct SkinImageMap {
+				const char *key;
+				const char *nativeId;
+				const char *skinId;
+			};
+			static const SkinImageMap skinImageMap[] = {
+				{"triangle", "I_TRIANGLE", "I_SKIN_TRIANGLE"},
+				{"circle", "I_CIRCLE", "I_SKIN_CIRCLE"},
+				{"cross", "I_CROSS", "I_SKIN_CROSS"},
+				{"square", "I_SQUARE", "I_SKIN_SQUARE"},
+				{"start", "I_START", "I_SKIN_START"},
+				{"select", "I_SELECT", "I_SKIN_SELECT"},
+				{"pause", "I_HAMBURGER", "I_SKIN_PAUSE"},
+				{"fast_forward", "I_FAST_FORWARD_LINE", "I_SKIN_FAST_FORWARD"},
+				{"l", "I_L", "I_SKIN_L"},
+				{"r", "I_R", "I_SKIN_R"},
+				{"dpad", "I_DIR", "I_SKIN_DIR"},
+				{"dpad_line", "I_DIR_LINE", "I_SKIN_DIR_LINE"},
+				{"dpad_arrow", "I_ARROW", "I_SKIN_ARROW"},
+				{"analog_base", "I_STICK_BG", "I_SKIN_STICK_BG"},
+				{"analog_base_line", "I_STICK_BG_LINE", "I_SKIN_STICK_BG_LINE"},
+				{"analog_stick", "I_STICK", "I_SKIN_STICK"},
+				{"analog_stick_line", "I_STICK_LINE", "I_SKIN_STICK_LINE"},
+				{"custom_1", "I_1", "I_SKIN_CUSTOM_1"},
+				{"custom_2", "I_2", "I_SKIN_CUSTOM_2"},
+				{"custom_3", "I_3", "I_SKIN_CUSTOM_3"},
+				{"custom_4", "I_4", "I_SKIN_CUSTOM_4"},
+				{"custom_5", "I_5", "I_SKIN_CUSTOM_5"},
+				{"custom_6", "I_6", "I_SKIN_CUSTOM_6"},
+				{"custom_a", "I_A", "I_SKIN_CUSTOM_A"},
+				{"custom_b", "I_B", "I_SKIN_CUSTOM_B"},
+				{"custom_c", "I_C", "I_SKIN_CUSTOM_C"},
+				{"custom_d", "I_D", "I_SKIN_CUSTOM_D"},
+				{"custom_e", "I_E", "I_SKIN_CUSTOM_E"},
+				{"custom_f", "I_F", "I_SKIN_CUSTOM_F"},
+				{"custom_gear", "I_GEAR", "I_SKIN_CUSTOM_GEAR"},
+				{"custom_rotate_left", "I_ROTATE_LEFT", "I_SKIN_CUSTOM_ROTATE_LEFT"},
+				{"custom_rotate_right", "I_ROTATE_RIGHT", "I_SKIN_CUSTOM_ROTATE_RIGHT"},
+				{"custom_arrow_left", "I_ARROW_LEFT", "I_SKIN_CUSTOM_ARROW_LEFT"},
+				{"custom_arrow_right", "I_ARROW_RIGHT", "I_SKIN_CUSTOM_ARROW_RIGHT"},
+				{"custom_arrow_up", "I_ARROW_UP", "I_SKIN_CUSTOM_ARROW_UP"},
+				{"custom_arrow_down", "I_ARROW_DOWN", "I_SKIN_CUSTOM_ARROW_DOWN"},
+				{"custom_more", "I_THREE_DOTS", "I_SKIN_CUSTOM_MORE"},
 			};
 			int replaced = 0;
 			for (const auto &mapping : skinImageMap) {
-				auto pngIt = package.pngFiles.find(mapping.first);
+				auto pngIt = package.pngFiles.find(mapping.key);
 				if (pngIt == package.pngFiles.end())
 					continue;
-				int imageIndex = GetImageIndex(imageIDs, imageCount, mapping.second);
-				if (imageIndex < 0)
+
+				int nativeIndex = GetImageIndex(imageIDs, imageCount, mapping.nativeId);
+				int skinIndex = GetImageIndex(imageIDs, imageCount, mapping.skinId);
+				if (nativeIndex < 0 || skinIndex < 0)
 					continue;
-				Image &target = images[imageIndex];
-				if (!ReplaceImageKeepingNativeSize(target, pngIt->second)) {
-					WARN_LOG(Log::System, "Could not apply touch skin image '%s': invalid source or missing native atlas image", mapping.first);
+
+				const Image &nativeImage = images[nativeIndex];
+				Image &skinImage = images[skinIndex];
+				if (nativeImage.IsEmpty() || nativeImage.w <= 0 || nativeImage.h <= 0)
+					continue;
+
+				// Seed the skin-only atlas entry from the native image so its
+				// geometry and DPI scale exactly match the corresponding control.
+				skinImage.resize(nativeImage.w, nativeImage.h);
+				memcpy(skinImage.dat.data(), nativeImage.dat.data(), nativeImage.dat.size() * sizeof(u32));
+				skinImage.scale = nativeImage.scale;
+
+				if (!ReplaceImageKeepingNativeSize(skinImage, pngIt->second)) {
+					WARN_LOG(Log::System, "Could not apply touch skin image '%s': invalid source or missing native atlas image", mapping.key);
+					skinImage.clear();
 					continue;
 				}
 				replaced++;
