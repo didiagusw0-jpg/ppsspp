@@ -11,7 +11,7 @@ This document records the native control composition on the `feature/custom-touc
 - `PSPStick::GetContentDimensions()` measures the native analog background image and multiplies by its configured scale.
 - The selected skin must replace pixels only. It must not replace native atlas width/height, layout coordinates, configured scales, or hitboxes.
 - Skin PNGs are aspect-fitted into a dedicated skin-only atlas canvas copied from the native image. Their source pixel dimensions do not become runtime control dimensions.
-- Skin artwork uses separate `I_SKIN_*` atlas IDs. Native global IDs such as `I_TRIANGLE` → `I_SKIN_TRIANGLE` and `I_CIRCLE` → `I_SKIN_CIRCLE` remain untouched, so loading spinners and unrelated PPSSPP UI keep their original artwork.
+- Skin artwork uses separate `I_SKIN_*` atlas IDs. Native global IDs such as `I_TRIANGLE` and `I_CIRCLE` remain untouched; only `I_SKIN_*` copies are changed, so loading spinners and unrelated PPSSPP UI keep their original artwork.
 
 ## Native control map
 
@@ -39,16 +39,16 @@ This document records the native control composition on the `feature/custom-touc
 
 | Logical skin key | Native atlas ID |
 |---|---|
-| `custom_1` ... `custom_6` | `I_1` ... `I_6` |
-| `custom_a` ... `custom_f` | `I_A` ... `I_F` |
-| `custom_gear` | `I_GEAR` |
-| `custom_rotate_left` | `I_ROTATE_LEFT` |
-| `custom_rotate_right` | `I_ROTATE_RIGHT` |
-| `custom_arrow_left` | `I_ARROW_LEFT` |
-| `custom_arrow_right` | `I_ARROW_RIGHT` |
-| `custom_arrow_up` | `I_ARROW_UP` |
-| `custom_arrow_down` | `I_ARROW_DOWN` |
-| `custom_more` | `I_THREE_DOTS` |
+| `custom_1` ... `custom_6` | `I_1` ... `I_6` → `I_SKIN_CUSTOM_1` ... `I_SKIN_CUSTOM_6` |
+| `custom_a` ... `custom_f` | `I_A` ... `I_F` → `I_SKIN_CUSTOM_A` ... `I_SKIN_CUSTOM_F` |
+| `custom_gear` | `I_GEAR` → `I_SKIN_CUSTOM_GEAR` |
+| `custom_rotate_left` | `I_ROTATE_LEFT` → `I_SKIN_CUSTOM_ROTATE_LEFT` |
+| `custom_rotate_right` | `I_ROTATE_RIGHT` → `I_SKIN_CUSTOM_ROTATE_RIGHT` |
+| `custom_arrow_left` | `I_ARROW_LEFT` → `I_SKIN_CUSTOM_ARROW_LEFT` |
+| `custom_arrow_right` | `I_ARROW_RIGHT` → `I_SKIN_CUSTOM_ARROW_RIGHT` |
+| `custom_arrow_up` | `I_ARROW_UP` → `I_SKIN_CUSTOM_ARROW_UP` |
+| `custom_arrow_down` | `I_ARROW_DOWN` → `I_SKIN_CUSTOM_ARROW_DOWN` |
+| `custom_more` | `I_THREE_DOTS` → `I_SKIN_CUSTOM_MORE` |
 
 Custom-button artwork is copied into separate `I_SKIN_*` atlas entries and changes the visual icon only. Shape, control mapping, toggle/repeat behavior, angle/flip behavior, configured position, scale, and touch hitbox remain controlled by PPSSPP configuration.
 
