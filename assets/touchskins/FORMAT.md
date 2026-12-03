@@ -1,0 +1,50 @@
+# PPSSPP Custom Touch Skin Package (draft format)
+
+This directory documents the external skin package format planned for this fork.
+A package is a ZIP file containing a `skin.json` manifest and transparent PNG images.
+The manifest is deliberately simple so new designs can be generated without changing
+C++ source code.
+
+## Package layout
+
+```
+MySkin.zip
+  skin.json
+  preview.png
+  buttons/
+    triangle.png
+    circle.png
+    cross.png
+    square.png
+    start.png
+    select.png
+    l.png
+    r.png
+    dpad_up.png
+    dpad_down.png
+    dpad_left.png
+    dpad_right.png
+    analog_base.png
+    analog_stick.png
+```
+
+## Image rules
+
+- PNG with transparency (RGBA).
+- Square button artwork should use a 1:1 canvas; 256x256 is the recommended source size.
+- Keep the visible artwork centered with transparent padding.
+- The renderer must preserve the original touch hitboxes and configured positions/scales.
+- Missing optional images must fall back to the built-in PPSSPP artwork.
+- The skin package must never contain executable code.
+
+## Manifest
+
+See `template/skin.json` for the current manifest schema example.
+The `id` must be unique and stable. `name` and `author` are display metadata.
+The `images` object maps logical control names to package-relative PNG paths.
+
+## Status
+
+This is a format specification only. The runtime ZIP importer, image decoder/texture
+lifetime management, skin selector, and live renderer integration are not implemented
+yet. Do not install a ZIP based on this draft in PPSSPP until those features land.
