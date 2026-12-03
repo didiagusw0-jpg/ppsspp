@@ -55,5 +55,8 @@ The selected skin ID is stored in per-game configuration. Each game can select a
 - Validate PNG data before using it; do not extract arbitrary archive paths to disk.
 - The importer stores the validated ZIP in PPSSPP's system `touchskins` directory and applies artwork during atlas generation.
 
+## Native control mapping
+See [NATIVE_MAPPING.md](NATIVE_MAPPING.md) for the exact native component-to-image mapping, D-pad behavior, and geometry contract.
+
 ## AI workflow
 See [AI_SKIN_WORKFLOW.md](AI_SKIN_WORKFLOW.md) for the blank ZIP workflow and copy-ready prompt.
