@@ -19,6 +19,18 @@
     "analog_base": "buttons/analog_base.png",
     "analog_base_line": "buttons/analog_base_line.png",
     "analog_stick": "buttons/analog_stick.png",
-    "analog_stick_line": "buttons/analog_stick_line.png"
+    "analog_stick_line": "buttons/analog_stick_line.png",
+    "custom_1": "buttons/custom_1.png",
+    "custom_2": "buttons/custom_2.png",
+    "custom_3": "buttons/custom_3.png",
+    "custom_4": "buttons/custom_4.png",
+    "custom_5": "buttons/custom_5.png",
+    "custom_6": "buttons/custom_6.png",
+    "custom_a": "buttons/custom_a.png",
+    "custom_b": "buttons/custom_b.png",
+    "custom_c": "buttons/custom_c.png",
+    "custom_d": "buttons/custom_d.png",
+    "custom_e": "buttons/custom_e.png",
+    "custom_f": "buttons/custom_f.png"
   }
 }
