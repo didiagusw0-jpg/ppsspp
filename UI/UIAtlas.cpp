@@ -562,12 +562,9 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				{"custom_arrow_down", "I_ARROW_DOWN", "I_SKIN_CUSTOM_ARROW_DOWN"},
 				{"custom_more", "I_THREE_DOTS", "I_SKIN_CUSTOM_MORE"},
 			};
-			int replaced = 0;
+			// Create skin-only copies for every supported key first. Missing
+			// optional PNGs then naturally fall back to native artwork.
 			for (const auto &mapping : skinImageMap) {
-				auto pngIt = package.pngFiles.find(mapping.key);
-				if (pngIt == package.pngFiles.end())
-					continue;
-
 				int nativeIndex = GetImageIndex(imageIDs, imageCount, mapping.nativeId);
 				int skinIndex = GetImageIndex(imageIDs, imageCount, mapping.skinId);
 				if (nativeIndex < 0 || skinIndex < 0)
@@ -578,15 +575,24 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				if (nativeImage.IsEmpty() || nativeImage.w <= 0 || nativeImage.h <= 0)
 					continue;
 
-				// Seed the skin-only atlas entry from the native image so its
-				// geometry and DPI scale exactly match the corresponding control.
 				skinImage.resize(nativeImage.w, nativeImage.h);
 				memcpy(skinImage.dat.data(), nativeImage.dat.data(), nativeImage.dat.size() * sizeof(u32));
 				skinImage.scale = nativeImage.scale;
+			}
 
+			int replaced = 0;
+			for (const auto &mapping : skinImageMap) {
+				auto pngIt = package.pngFiles.find(mapping.key);
+				if (pngIt == package.pngFiles.end())
+					continue;
+
+				int skinIndex = GetImageIndex(imageIDs, imageCount, mapping.skinId);
+				if (skinIndex < 0)
+					continue;
+
+				Image &skinImage = images[skinIndex];
 				if (!ReplaceImageKeepingNativeSize(skinImage, pngIt->second)) {
 					WARN_LOG(Log::System, "Could not apply touch skin image '%s': invalid source or missing native atlas image", mapping.key);
-					skinImage.clear();
 					continue;
 				}
 				replaced++;
@@ -639,6 +645,9 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 		} else if (equals(imageIDs[i].id, "I_EMPTY")) {
 			img.resize(16, 16);
 			img.fill(0);
+		} else if (imageIDs[i].id.substr(0, 7) == "I_SKIN_") {
+			// Optional skin-only atlas entries remain empty unless a valid package
+			// supplied them. They are never loaded from the built-in UI image folder.
 		} else {
 			std::string name = "ui_images/";
 			std::string pngName = PNGNameFromID(imageIDs[i].id);
