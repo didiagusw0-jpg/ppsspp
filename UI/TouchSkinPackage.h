@@ -198,7 +198,7 @@ inline bool LoadPackageFromData(const uint8_t *zipData, size_t zipSize, Package 
 			json::JsonGet images = root.getDict("images");
 			static const char *keys[] = {
 				"triangle", "circle", "cross", "square", "start", "select", "l", "r",
-				"dpad_up", "dpad_down", "dpad_left", "dpad_right", "analog_base", "analog_stick"
+				"dpad", "dpad_line", "dpad_arrow", "analog_base", "analog_base_line", "analog_stick", "analog_stick_line"
 			};
 			for (const char *key : keys) {
 				std::string file;
