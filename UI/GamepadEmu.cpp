@@ -172,6 +172,8 @@ bool MultiTouchButton::Touch(const TouchInput &input) {
 }
 
 static u32 GetTouchIconColor(ImageID img) {
+	if (g_Config.iTouchButtonColorStyle == 0)
+		return 0xFFFFFF;
 	if (img == ImageID("I_TRIANGLE"))
 		return 0x36D66B;  // PlayStation green
 	if (img == ImageID("I_CIRCLE"))
