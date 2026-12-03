@@ -13,11 +13,12 @@
     "select": "buttons/select.png",
     "l": "buttons/l.png",
     "r": "buttons/r.png",
-    "dpad_up": "buttons/dpad_up.png",
-    "dpad_down": "buttons/dpad_down.png",
-    "dpad_left": "buttons/dpad_left.png",
-    "dpad_right": "buttons/dpad_right.png",
+    "dpad": "buttons/dpad.png",
+    "dpad_line": "buttons/dpad_line.png",
+    "dpad_arrow": "buttons/dpad_arrow.png",
     "analog_base": "buttons/analog_base.png",
-    "analog_stick": "buttons/analog_stick.png"
+    "analog_base_line": "buttons/analog_base_line.png",
+    "analog_stick": "buttons/analog_stick.png",
+    "analog_stick_line": "buttons/analog_stick_line.png"
   }
 }
