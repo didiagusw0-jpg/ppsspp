@@ -952,6 +952,12 @@ void GameSettingsScreen::CreateControlsSettings(UI::ViewGroup *controlsSettings)
 		PopupMultiChoiceDynamic *touchSkinChoice = controlsSettings->Add(new PopupMultiChoiceDynamic(&g_Config.sTouchSkinId,
 			co->T("Touch button skin"), touchSkinChoices, I18NCat::CONTROLS, screenManager(), &touchSkinValues));
 		touchSkinChoice->SetEnabledPtr(&g_Config.bShowTouchControls);
+		touchSkinChoice->OnChoice.Add([this](UI::EventParams &) {
+			// Apply the new skin immediately when changing it from an in-game settings screen.
+			if (UIContext *ctx = screenManager()->getUIContext()) {
+				ctx->InvalidateAtlas();
+			}
+		});
 
 		PopupSliderChoice *opacity = controlsSettings->Add(new PopupSliderChoice(&g_Config.iTouchButtonOpacity, 0, 100, 65, co->T("Button Opacity"), screenManager(), "%"));
 		opacity->SetEnabledPtr(&g_Config.bShowTouchControls);
