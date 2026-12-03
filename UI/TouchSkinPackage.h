@@ -200,7 +200,10 @@ inline bool LoadPackageFromData(const uint8_t *zipData, size_t zipSize, Package 
 				"triangle", "circle", "cross", "square", "start", "select", "l", "r",
 				"dpad", "dpad_line", "dpad_arrow", "analog_base", "analog_base_line", "analog_stick", "analog_stick_line",
 				"custom_1", "custom_2", "custom_3", "custom_4", "custom_5", "custom_6",
-				"custom_a", "custom_b", "custom_c", "custom_d", "custom_e", "custom_f"
+				"custom_a", "custom_b", "custom_c", "custom_d", "custom_e", "custom_f",
+				"custom_gear", "custom_rotate_left", "custom_rotate_right",
+				"custom_arrow_left", "custom_arrow_right", "custom_arrow_up", "custom_arrow_down",
+				"custom_more"
 			};
 			for (const char *key : keys) {
 				std::string file;
