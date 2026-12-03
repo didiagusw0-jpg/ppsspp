@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "example.clean.psp",
+  "name": "Example Clean PSP",
+  "author": "Your name",
+  "description": "A clean transparent PSP-style touch control set.",
+  "images": {
+    "triangle": "buttons/triangle.png",
+    "circle": "buttons/circle.png",
+    "cross": "buttons/cross.png",
+    "square": "buttons/square.png",
+    "start": "buttons/start.png",
+    "select": "buttons/select.png",
+    "l": "buttons/l.png",
+    "r": "buttons/r.png",
+    "dpad_up": "buttons/dpad_up.png",
+    "dpad_down": "buttons/dpad_down.png",
+    "dpad_left": "buttons/dpad_left.png",
+    "dpad_right": "buttons/dpad_right.png",
+    "analog_base": "buttons/analog_base.png",
+    "analog_stick": "buttons/analog_stick.png"
+  }
+}
