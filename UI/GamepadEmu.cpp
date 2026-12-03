@@ -1065,6 +1065,7 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 				"I_SKIN_CUSTOM_ARROW_LEFT", "I_SKIN_CUSTOM_ARROW_RIGHT", "I_SKIN_CUSTOM_ARROW_UP", "I_SKIN_CUSTOM_ARROW_DOWN",
 				"I_SKIN_CUSTOM_MORE", nullptr,
 			};
+			static_assert(ARRAY_SIZE(customSkinImages) == ARRAY_SIZE(customKeyImages), "Skin icon mapping must match custom button image indices");
 
 			ImageID customIcon = customKeyImages[cfg.image].i;
 			if (customSkinImages[cfg.image])
