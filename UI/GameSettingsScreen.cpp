@@ -45,6 +45,7 @@
 #include "UI/GameSettingsScreen.h"
 #include "UI/GameInfoCache.h"
 #include "UI/GamepadEmu.h"
+#include "UI/TouchSkinPackage.h"
 #include "UI/ControlMappingScreen.h"
 #include "UI/DevScreens.h"
 #include "UI/DeveloperToolsScreen.h"
@@ -884,6 +885,41 @@ void GameSettingsScreen::CreateControlsSettings(UI::ViewGroup *controlsSettings)
 		static const char *touchColorStyles[] = { "Original", "PlayStation colors" };
 		View *colorStyle = controlsSettings->Add(new PopupMultiChoice(&g_Config.iTouchButtonColorStyle, co->T("Button color skin"), touchColorStyles, 0, ARRAY_SIZE(touchColorStyles), I18NCat::CONTROLS, screenManager()));
 		colorStyle->SetEnabledPtr(&g_Config.bShowTouchControls);
+
+		Choice *importTouchSkin = controlsSettings->Add(new Choice(co->T("Import touch button skin (ZIP)")));
+		importTouchSkin->OnClick.Add([this](UI::EventParams &e) {
+			System_BrowseForFile(GetRequesterToken(), "Import touch button skin", BrowseFileType::ZIP,
+				[](const char *responseString, int) {
+					if (!responseString || !*responseString)
+						return;
+					Path selected(responseString);
+					TouchSkin::Package package;
+					std::string error;
+					if (!TouchSkin::LoadPackageFromZip(selected, &package, &error)) {
+						System_Notify(SystemNotification::UI);
+						return;
+					}
+				// Keep the original validated archive so it can be listed and selected later.
+				Path skinDirectory = GetSysDirectory(DIRECTORY_SYSTEM) / "touchskins";
+				if (!File::CreateDir(skinDirectory)) {
+					ERROR_LOG(Log::IO, "Touch skin import: cannot create skin directory");
+					return;
+				}
+				size_t size = 0;
+				uint8_t *data = File::ReadLocalFile(selected, &size);
+				if (!data)
+					return;
+				Path destination = skinDirectory / (package.id + ".zip");
+				bool saved = File::WriteDataToFile(false, data, size, destination);
+				delete[] data;
+				if (!saved)
+					ERROR_LOG(Log::IO, "Touch skin import: cannot save validated package");
+				else
+					INFO_LOG(Log::System, "Imported touch skin '%s' (%s)", package.name.c_str(), package.id.c_str());
+				System_Notify(SystemNotification::UI);
+			});
+		});
+		importTouchSkin->SetEnabledPtr(&g_Config.bShowTouchControls);
 
 		PopupSliderChoice *opacity = controlsSettings->Add(new PopupSliderChoice(&g_Config.iTouchButtonOpacity, 0, 100, 65, co->T("Button Opacity"), screenManager(), "%"));
 		opacity->SetEnabledPtr(&g_Config.bShowTouchControls);
