@@ -1,4 +1,5 @@
 #include <string>
+#include <cstring>
 
 #include "Common/File/Path.h"
 #include "Common/File/FileUtil.h"
@@ -15,6 +16,8 @@
 #include "Common/Log.h"
 #include "Common/Data/Convert/ColorConv.h"
 #include "Core/Util/PathUtil.h"
+#include "Core/Config.h"
+#include "UI/TouchSkinPackage.h"
 
 #include "UI/UIAtlas.h"
 
@@ -388,6 +391,48 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 	} else {
 		if (!RasterizeSVG("ui_images/buttons.svg", dpiScale, maxTextureSize, imageIDs, imageCount, &images)) {
 			return false;
+		}
+	}
+
+	// Apply the selected per-game touch skin before packing the UI atlas. This
+	// keeps the normal atlas rendering path, button geometry, and GPU lifecycle.
+	if (!g_Config.sTouchSkinId.empty()) {
+		Path skinPath = GetSysDirectory(DIRECTORY_SYSTEM) / "touchskins" / (g_Config.sTouchSkinId + ".zip");
+		TouchSkin::Package package;
+		std::string skinError;
+		if (TouchSkin::LoadPackageFromZip(skinPath, &package, &skinError) && package.id == g_Config.sTouchSkinId) {
+			static const std::pair<const char *, const char *> skinImageMap[] = {
+				{"triangle", "I_TRIANGLE"}, {"circle", "I_CIRCLE"},
+				{"cross", "I_CROSS"}, {"square", "I_SQUARE"},
+				{"start", "I_START"}, {"select", "I_SELECT"},
+				{"l", "I_L"}, {"r", "I_R"},
+				{"dpad_up", "I_ARROW_UP"}, {"dpad_down", "I_ARROW_DOWN"},
+				{"dpad_left", "I_ARROW_LEFT"}, {"dpad_right", "I_ARROW_RIGHT"},
+				{"analog_base", "I_STICK_BG"}, {"analog_stick", "I_STICK"},
+			};
+			int replaced = 0;
+			for (const auto &mapping : skinImageMap) {
+				auto pngIt = package.pngFiles.find(mapping.first);
+				if (pngIt == package.pngFiles.end())
+					continue;
+				int imageIndex = GetImageIndex(imageIDs, imageCount, mapping.second);
+				if (imageIndex < 0)
+					continue;
+				int width = 0;
+				int height = 0;
+				unsigned char *rgba = nullptr;
+				if (!pngLoadPtr(pngIt->second.data(), pngIt->second.size(), &width, &height, &rgba) || !rgba)
+					continue;
+				Image &target = images[imageIndex];
+				target.resize(width, height);
+				memcpy(target.dat.data(), rgba, (size_t)width * height * 4);
+				free(rgba);
+				target.ConvertToPremultipliedAlpha();
+				replaced++;
+			}
+			INFO_LOG(Log::System, "Applied %d touch skin images from '%s'", replaced, package.id.c_str());
+		} else {
+			WARN_LOG(Log::System, "Could not load selected touch skin '%s': %s", g_Config.sTouchSkinId.c_str(), skinError.c_str());
 		}
 	}
 	Instant shadowStart = Instant::Now();
