@@ -227,6 +227,81 @@ static bool IsImageID(const ImageMeta *imageIDs, size_t imageCount, std::string_
 	return GetImageIndex(imageIDs, imageCount, id) != -1;
 }
 
+// Replace skin artwork without changing the dimensions of the native atlas image.
+// The native image dimensions are consumed by touch-control layout and rendering,
+// so skin PNG dimensions must never become control geometry.
+static bool ReplaceImageKeepingNativeSize(Image &target, const std::vector<uint8_t> &pngData) {
+	if (target.IsEmpty() || target.w <= 0 || target.h <= 0 || pngData.empty())
+		return false;
+
+	int sourceW = 0;
+	int sourceH = 0;
+	unsigned char *source = nullptr;
+	if (!pngLoadPtr(pngData.data(), pngData.size(), &sourceW, &sourceH, &source) || !source)
+		return false;
+	if (sourceW <= 0 || sourceH <= 0) {
+		free(source);
+		return false;
+	}
+
+	// Fit the complete skin canvas inside the native canvas. This preserves
+	// aspect ratio and prevents artwork from being clipped or enlarging controls.
+	const float fit = std::min((float)target.w / sourceW, (float)target.h / sourceH);
+	const int drawW = std::max(1, std::min(target.w, (int)(sourceW * fit + 0.5f)));
+	const int drawH = std::max(1, std::min(target.h, (int)(sourceH * fit + 0.5f)));
+	const int offsetX = (target.w - drawW) / 2;
+	const int offsetY = (target.h - drawH) / 2;
+
+	std::vector<uint8_t> output((size_t)target.w * target.h * 4, 0);
+	for (int y = 0; y < drawH; ++y) {
+		float sy = ((y + 0.5f) * sourceH / drawH) - 0.5f;
+		sy = std::max(0.0f, std::min((float)(sourceH - 1), sy));
+		const int y0 = (int)sy;
+		const int y1 = std::min(sourceH - 1, y0 + 1);
+		const float fy = sy - y0;
+
+		for (int x = 0; x < drawW; ++x) {
+			float sx = ((x + 0.5f) * sourceW / drawW) - 0.5f;
+			sx = std::max(0.0f, std::min((float)(sourceW - 1), sx));
+			const int x0 = (int)sx;
+			const int x1 = std::min(sourceW - 1, x0 + 1);
+			const float fx = sx - x0;
+
+			const size_t p00 = ((size_t)y0 * sourceW + x0) * 4;
+			const size_t p10 = ((size_t)y0 * sourceW + x1) * 4;
+			const size_t p01 = ((size_t)y1 * sourceW + x0) * 4;
+			const size_t p11 = ((size_t)y1 * sourceW + x1) * 4;
+			const float weights[4] = {
+				(1.0f - fx) * (1.0f - fy), fx * (1.0f - fy),
+				(1.0f - fx) * fy, fx * fy,
+			};
+			const size_t pixels[4] = { p00, p10, p01, p11 };
+
+			float alpha = 0.0f;
+			float premul[3] = { 0.0f, 0.0f, 0.0f };
+			for (int i = 0; i < 4; ++i) {
+				const float a = source[pixels[i] + 3] / 255.0f;
+				alpha += weights[i] * a;
+				for (int channel = 0; channel < 3; ++channel)
+					premul[channel] += weights[i] * (source[pixels[i] + channel] / 255.0f) * a;
+			}
+
+			const size_t out = ((size_t)(y + offsetY) * target.w + (x + offsetX)) * 4;
+			if (alpha > 0.0001f) {
+				for (int channel = 0; channel < 3; ++channel)
+					output[out + channel] = (uint8_t)std::min(255.0f, std::max(0.0f, premul[channel] / alpha * 255.0f + 0.5f));
+			}
+			output[out + 3] = (uint8_t)std::min(255.0f, std::max(0.0f, alpha * 255.0f + 0.5f));
+		}
+	}
+
+	// Keep the native dimensions and native scale metadata unchanged.
+	memcpy(target.dat.data(), output.data(), output.size());
+	free(source);
+	target.ConvertToPremultipliedAlpha();
+	return true;
+}
+
 static bool RasterizeSVG(std::string_view filename, float dpiScale, int maxTextureSize, const ImageMeta *imageIDs, size_t imageCount, std::vector<Image> *images) {
 	Instant svgStart = Instant::Now();
 
@@ -429,16 +504,11 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				int imageIndex = GetImageIndex(imageIDs, imageCount, mapping.second);
 				if (imageIndex < 0)
 					continue;
-				int width = 0;
-				int height = 0;
-				unsigned char *rgba = nullptr;
-				if (!pngLoadPtr(pngIt->second.data(), pngIt->second.size(), &width, &height, &rgba) || !rgba)
-					continue;
 				Image &target = images[imageIndex];
-				target.resize(width, height);
-				memcpy(target.dat.data(), rgba, (size_t)width * height * 4);
-				free(rgba);
-				target.ConvertToPremultipliedAlpha();
+				if (!ReplaceImageKeepingNativeSize(target, pngIt->second)) {
+					WARN_LOG(Log::System, "Could not apply touch skin image '%s': invalid source or missing native atlas image", mapping.first);
+					continue;
+				}
 				replaced++;
 			}
 			INFO_LOG(Log::System, "Applied %d touch skin images from '%s'", replaced, package.id.c_str());
