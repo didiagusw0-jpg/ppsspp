@@ -43,6 +43,12 @@ See `template/skin.json` for the current manifest schema example.
 The `id` must be unique and stable. `name` and `author` are display metadata.
 The `images` object maps logical control names to package-relative PNG paths.
 
+## Per-game selection
+
+The selected skin is stored in PPSSPP's per-game configuration using the stable manifest `id`.
+Each game can therefore select a different touch skin. An empty selection uses the built-in artwork;
+when a game has no explicit selection, PPSSPP's normal global/default setting remains in effect.
+
 ## Status
 
 This is a format specification only. The runtime ZIP importer, image decoder/texture
