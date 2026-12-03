@@ -351,6 +351,8 @@ void GamePauseScreen::update() {
 
 GamePauseScreen::GamePauseScreen(const Path &filename, bool bootPending)
 	: UIBaseDialogScreen(filename), bootPending_(bootPending) {
+	// Hide the in-game touch overlay while the pause/menu UI is active.
+	GamepadUpdateOpacity(0.0f);
 	// So we can tell if something blew up while on the pause screen.
 	std::string assertStr = "PauseScreen: " + filename.GetFilename();
 	SetExtraAssertInfo(assertStr.c_str());
@@ -362,6 +364,9 @@ GamePauseScreen::GamePauseScreen(const Path &filename, bool bootPending)
 
 GamePauseScreen::~GamePauseScreen() {
 	g_controlMapper.RemoveListener(this);
+	// Restore the touch overlay when returning to gameplay.
+	GamepadTouch();
+	GamepadUpdateOpacity();
 	__DisplaySetWasPaused();
 }
 
