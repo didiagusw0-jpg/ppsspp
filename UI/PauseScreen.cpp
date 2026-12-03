@@ -56,6 +56,7 @@
 #include "GPU/GPUState.h"
 
 #include "UI/EmuScreen.h"
+#include "UI/GamepadEmu.h"
 #include "UI/PauseScreen.h"
 #include "UI/GameSettingsScreen.h"
 #include "UI/ReportScreen.h"
