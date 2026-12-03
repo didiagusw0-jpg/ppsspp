@@ -881,6 +881,10 @@ void GameSettingsScreen::CreateControlsSettings(UI::ViewGroup *controlsSettings)
 		View *style = controlsSettings->Add(new PopupMultiChoice(&g_Config.iTouchButtonStyle, co->T("Button style"), touchControlStyles, 0, ARRAY_SIZE(touchControlStyles), I18NCat::CONTROLS, screenManager()));
 		style->SetEnabledPtr(&g_Config.bShowTouchControls);
 
+		static const char *touchColorStyles[] = { "Original", "PlayStation colors" };
+		View *colorStyle = controlsSettings->Add(new PopupMultiChoice(&g_Config.iTouchButtonColorStyle, co->T("Button color skin"), touchColorStyles, 0, ARRAY_SIZE(touchColorStyles), I18NCat::CONTROLS, screenManager()));
+		colorStyle->SetEnabledPtr(&g_Config.bShowTouchControls);
+
 		PopupSliderChoice *opacity = controlsSettings->Add(new PopupSliderChoice(&g_Config.iTouchButtonOpacity, 0, 100, 65, co->T("Button Opacity"), screenManager(), "%"));
 		opacity->SetEnabledPtr(&g_Config.bShowTouchControls);
 		opacity->SetFormat("%i%%");
