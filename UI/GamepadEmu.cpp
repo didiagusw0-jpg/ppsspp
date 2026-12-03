@@ -171,7 +171,7 @@ bool MultiTouchButton::Touch(const TouchInput &input) {
 	return retval;
 }
 
-static u32 GetTouchIconColor(ImageID img) {
+u32 GamepadGetTouchIconColor(ImageID img) {
 	if (g_Config.iTouchButtonColorStyle == 0)
 		return 0xFFFFFF;
 	if (img == ImageID("I_TRIANGLE"))
@@ -202,7 +202,7 @@ void MultiTouchButton::Draw(UIContext &dc) {
 
 	uint32_t colorBg = colorAlpha(GetButtonColor(), opacity);
 	uint32_t downBg = colorAlpha(0xFFFFFF, opacity * 0.5f);
-	uint32_t color = colorAlpha(GetTouchIconColor(img_), opacity);
+	uint32_t color = colorAlpha(GamepadGetTouchIconColor(img_), opacity);
 
 	if (IsDownVisually() && g_Config.iTouchButtonStyle == 2) {
 		if (bgImg_ != bgDownImg_)
