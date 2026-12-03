@@ -408,9 +408,9 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				{"cross", "I_CROSS"}, {"square", "I_SQUARE"},
 				{"start", "I_START"}, {"select", "I_SELECT"},
 				{"l", "I_L"}, {"r", "I_R"},
-				{"dpad_up", "I_ARROW_UP"}, {"dpad_down", "I_ARROW_DOWN"},
-				{"dpad_left", "I_ARROW_LEFT"}, {"dpad_right", "I_ARROW_RIGHT"},
-				{"analog_base", "I_STICK_BG"}, {"analog_stick", "I_STICK"},
+				{"dpad", "I_DIR"}, {"dpad_line", "I_DIR_LINE"}, {"dpad_arrow", "I_ARROW"},
+				{"analog_base", "I_STICK_BG"}, {"analog_base_line", "I_STICK_BG_LINE"},
+				{"analog_stick", "I_STICK"}, {"analog_stick_line", "I_STICK_LINE"},
 			};
 			int replaced = 0;
 			for (const auto &mapping : skinImageMap) {
