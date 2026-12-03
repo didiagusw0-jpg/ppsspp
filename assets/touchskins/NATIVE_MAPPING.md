@@ -66,6 +66,6 @@ Do not package four complete directional pads or four separate arrow buttons. Su
 - [TouchSkinPackage.h](../../UI/TouchSkinPackage.h): ZIP manifest keys and PNG validation.
 - [FORMAT.md](FORMAT.md): skin package structure and supported logical keys.
 
-## Known scope boundary
+## Pause/menu behavior
 
-This mapping governs artwork in the in-game touch-control overlay. It does not by itself hide touch controls when PPSSPP opens its pause/menu UI. Pause-menu visibility/layering is a separate UI-state behavior and must be verified independently.
+The pause screen forces the in-game touch overlay opacity to zero while the pause/menu UI is active, then refreshes touch activity and restores normal opacity when returning to gameplay. The skin-only atlas IDs are not used by pause-menu UI elements or loading animations.
