@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <set>
+#include <vector>
 
 #include "Common/Net/Resolve.h"
 #include "Common/Audio/AudioBackend.h"
