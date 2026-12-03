@@ -29,6 +29,9 @@
 struct TouchControlConfig;
 class ControlMapper;
 
+// Returns the tint used for a touch-control icon in the game view and layout editor.
+u32 GamepadGetTouchIconColor(ImageID img);
+
 class GamepadEmuView : public UI::AnchorLayout {
 public:
 	GamepadEmuView(const TouchControlConfig &config, float xres, float yres, bool *pause, ControlMapper *controlMapper, UI::LayoutParams *layoutParams);
