@@ -10,7 +10,7 @@ MySkin.zip
   preview.png (optional)
   buttons/
     triangle.png, circle.png, cross.png, square.png
-    start.png, select.png, l.png, r.png
+    start.png, select.png, pause.png, fast_forward.png, l.png, r.png
     dpad.png, dpad_line.png, dpad_arrow.png
     analog_base.png, analog_base_line.png
     analog_stick.png, analog_stick_line.png
@@ -21,8 +21,9 @@ MySkin.zip
 ```
 
 ## Image rules
-- PNG with transparency (RGBA); 256x256 square canvases are recommended.
+- PNG with transparency (RGBA); 256x256 square canvases are recommended as source artwork.
 - Center the visible artwork with transparent padding.
+- At runtime, artwork is aspect-fitted into the original native atlas canvas. PNG pixel dimensions do not set control size or touch hitboxes.
 - Preserve touch hitboxes, configured positions, sizes, and scales.
 - Missing optional images fall back to built-in PPSSPP artwork.
 - Never include executable code.
@@ -32,8 +33,8 @@ See `template/skin.json` for a full example. `ai-template/skin.json` is a valid 
 
 ## Supported image keys
 - `triangle`, `circle`, `cross`, `square`: face-button symbols.
-- `start`, `select`, `l`, `r`: Start, Select, and shoulder-button symbols.
-- `dpad`: classic D-pad body; `dpad_line`: line-style D-pad body.
+- `start`, `select`, `pause`, `fast_forward`, `l`, `r`: Start, Select, pause-menu (hamburger), fast-forward, and shoulder-button symbols.
+- `dpad`: classic D-pad body; `dpad_line`: line-style D-pad body. The D-pad remains one native component; PPSSPP rotates one directional-arrow asset for each direction.
 - `dpad_arrow`: one directional arrow overlay; PPSSPP rotates it for each direction.
 - `analog_base` / `analog_base_line`: classic / line-style analog background.
 - `analog_stick` / `analog_stick_line`: classic / line-style analog stick head.
