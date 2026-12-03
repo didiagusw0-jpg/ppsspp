@@ -511,8 +511,8 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 		}
 	}
 
-	// Apply the selected per-game touch skin before packing the UI atlas. This
-	// keeps the normal atlas rendering path, button geometry, and GPU lifecycle.
+	// Build selected per-game artwork into skin-only atlas entries before packing.
+	// Native UI images remain untouched; only GamepadEmu selects these copies.
 	if (!g_Config.sTouchSkinId.empty()) {
 		Path skinPath = GetSysDirectory(DIRECTORY_SYSTEM) / "touchskins" / (g_Config.sTouchSkinId + ".zip");
 		TouchSkin::Package package;
