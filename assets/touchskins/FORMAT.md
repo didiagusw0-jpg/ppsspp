@@ -49,6 +49,21 @@ The selected skin is stored in PPSSPP's per-game configuration using the stable 
 Each game can therefore select a different touch skin. An empty selection uses the built-in artwork;
 when a game has no explicit selection, PPSSPP's normal global/default setting remains in effect.
 
+## Import validation requirements
+
+The importer must treat every ZIP entry and manifest field as untrusted input:
+
+- Require `skin.json` at the ZIP root; do not search arbitrary nested folders for it.
+- Accept only relative, forward-slash paths below the package root. Reject absolute paths, drive prefixes, backslashes, empty path segments, and any `..` segment.
+- Read only the PNG files referenced by the manifest and the optional `preview.png`; ignore all other entries.
+- Reject encrypted entries, duplicate normalized paths, duplicate skin IDs, and unsupported manifest versions.
+- Apply strict limits before allocation: at most 64 ZIP entries, a 256 KiB manifest, 8 MiB per PNG, 32 MiB total uncompressed package data, and 2048x2048 maximum image dimensions.
+- Validate PNG dimensions before creating a GPU texture. Reject malformed images and images with zero or excessive dimensions.
+- Do not extract archive paths directly to the filesystem. Read validated entries into bounded memory buffers to avoid path traversal and ZIP-bomb extraction.
+- Keep the decoded source data available for renderer/device recreation, and release GPU textures when the device is lost.
+
+These limits are importer requirements, not a claim that the importer is already implemented.
+
 ## Status
 
 This is a format specification only. The runtime ZIP importer, image decoder/texture
