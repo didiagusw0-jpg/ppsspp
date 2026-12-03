@@ -27,6 +27,8 @@ MySkin.zip
     analog_base_line.png
     analog_stick.png
     analog_stick_line.png
+    custom_1.png ... custom_6.png
+    custom_a.png ... custom_f.png
 ```
 
 ## Image rules
@@ -52,6 +54,7 @@ The `images` object maps logical control names to package-relative PNG paths.
 - `dpad_arrow`: directional arrow overlay. PPSSPP rotates this one image for each direction.
 - `analog_base` / `analog_base_line`: classic / line-style analog background.
 - `analog_stick` / `analog_stick_line`: classic / line-style analog stick head.
+- `custom_1` through `custom_6`, and `custom_a` through `custom_f`: icons used by PPSSPP's configurable extra/combo buttons. These replace the corresponding built-in symbols wherever those symbols are used, without changing the button's assigned input combination, toggle, or repeat behavior.
 
 Use the variant matching the PPSSPP button style selected in settings. If only one variant is
 provided, the other style continues to use its built-in artwork.
