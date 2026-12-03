@@ -480,6 +480,8 @@ public:
 	// Control Style
 	int iTouchButtonStyle;
 	int iTouchButtonColorStyle;
+	// Stable ID of the selected external touch skin. Empty means use built-in artwork.
+	std::string sTouchSkinId;
 	int iTouchButtonOpacity;
 	int iTouchButtonHideSeconds;
 
