@@ -172,7 +172,9 @@ bool MultiTouchButton::Touch(const TouchInput &input) {
 }
 
 u32 GamepadGetTouchIconColor(ImageID img) {
-	if (g_Config.iTouchButtonColorStyle == 0)
+	// Imported skins provide their own artwork and colors. Do not tint them
+	// with the optional built-in PlayStation face-button color style.
+	if (!g_Config.sTouchSkinId.empty() || g_Config.iTouchButtonColorStyle == 0)
 		return 0xFFFFFF;
 	if (img == ImageID("I_TRIANGLE"))
 		return 0x36D66B;  // PlayStation green
