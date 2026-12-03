@@ -67,6 +67,7 @@
 #include "UI/AdhocServerScreen.h"
 
 #include "Common/File/FileUtil.h"
+#include "Common/File/DirListing.h"
 #include "Common/File/AndroidContentURI.h"
 #include "Common/StringUtils.h"
 #include "Core/Config.h"
@@ -923,6 +924,33 @@ void GameSettingsScreen::CreateControlsSettings(UI::ViewGroup *controlsSettings)
 			});
 		});
 		importTouchSkin->SetEnabledPtr(&g_Config.bShowTouchControls);
+
+		// Enumerate only validated ZIP packages. The stored value is the stable skin ID,
+		// while the visible label uses the friendly name from skin.json.
+		std::vector<std::string> touchSkinChoices;
+		std::vector<std::string> touchSkinValues;
+		touchSkinChoices.emplace_back(co->T("Built-in"));
+		touchSkinValues.emplace_back("");
+		Path touchSkinDirectory = GetSysDirectory(DIRECTORY_SYSTEM) / "touchskins";
+		std::vector<File::FileInfo> touchSkinFiles;
+		if (File::GetFilesInDir(touchSkinDirectory, &touchSkinFiles, "zip")) {
+			std::set<std::string> seenTouchSkinIds;
+			for (const File::FileInfo &file : touchSkinFiles) {
+				if (file.isDirectory)
+					continue;
+				TouchSkin::Package package;
+				std::string error;
+				if (!TouchSkin::LoadPackageFromZip(file.fullName, &package, &error))
+					continue;
+				if (!seenTouchSkinIds.insert(package.id).second)
+					continue;
+				touchSkinChoices.push_back(package.name + " (" + package.id + ")");
+				touchSkinValues.push_back(package.id);
+			}
+		}
+		PopupMultiChoiceDynamic *touchSkinChoice = controlsSettings->Add(new PopupMultiChoiceDynamic(&g_Config.sTouchSkinId,
+			co->T("Touch button skin"), touchSkinChoices, I18NCat::CONTROLS, screenManager(), &touchSkinValues));
+		touchSkinChoice->SetEnabledPtr(&g_Config.bShowTouchControls);
 
 		PopupSliderChoice *opacity = controlsSettings->Add(new PopupSliderChoice(&g_Config.iTouchButtonOpacity, 0, 100, 65, co->T("Button Opacity"), screenManager(), "%"));
 		opacity->SetEnabledPtr(&g_Config.bShowTouchControls);
