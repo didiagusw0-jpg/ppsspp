@@ -133,9 +133,8 @@ inline bool LoadPackageFromZip(const std::string &zipPath, Package *package, std
 				if (error) *error = "ZIP contains an unsafe file path.";
 				break;
 			}
-			if (directory)
-				continue;
-			if (!entries.emplace(name, i).second) {
+			std::string entryKey = directory ? name + "/" : name;
+			if (!entries.emplace(entryKey, i).second) {
 				if (error) *error = "ZIP contains duplicate file paths.";
 				break;
 			}
