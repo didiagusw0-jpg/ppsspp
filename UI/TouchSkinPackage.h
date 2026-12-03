@@ -197,7 +197,7 @@ inline bool LoadPackageFromData(const uint8_t *zipData, size_t zipSize, Package 
 		if (root.hasChild("images", JSON_OBJECT)) {
 			json::JsonGet images = root.getDict("images");
 			static const char *keys[] = {
-				"triangle", "circle", "cross", "square", "start", "select", "l", "r",
+				"triangle", "circle", "cross", "square", "start", "select", "pause", "fast_forward", "l", "r",
 				"dpad", "dpad_line", "dpad_arrow", "analog_base", "analog_base_line", "analog_stick", "analog_stick_line",
 				"custom_1", "custom_2", "custom_3", "custom_4", "custom_5", "custom_6",
 				"custom_a", "custom_b", "custom_c", "custom_d", "custom_e", "custom_f",

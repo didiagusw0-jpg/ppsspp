@@ -11,6 +11,8 @@
     "square": "buttons/square.png",
     "start": "buttons/start.png",
     "select": "buttons/select.png",
+    "pause": "buttons/pause.png",
+    "fast_forward": "buttons/fast_forward.png",
     "l": "buttons/l.png",
     "r": "buttons/r.png",
     "dpad": "buttons/dpad.png",

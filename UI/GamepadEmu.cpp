@@ -33,6 +33,7 @@
 #include "Core/HLE/sceCtrl.h"
 #include "Core/ControlMapper.h"
 #include "UI/GamepadEmu.h"
+#include "UI/UIAtlas.h"
 
 const float TOUCH_SCALE_FACTOR = 1.5f;
 
@@ -41,6 +42,16 @@ static uint32_t analogPointerMask = 0;
 
 static float g_gamepadOpacity;
 static double g_lastTouch;
+
+static ImageID TouchSkinImageOrDefault(const char *skinImageId, ImageID nativeImageId) {
+	if (!g_Config.sTouchSkinId.empty()) {
+		const Atlas *atlas = GetUIAtlas();
+		const AtlasImage *image = atlas ? atlas->getImage(ImageID(skinImageId)) : nullptr;
+		if (image && image->w > 0 && image->h > 0)
+			return ImageID(skinImageId);
+	}
+	return nativeImageId;
+}
 
 MultiTouchButton *primaryButton[TOUCH_MAX_POINTERS]{};
 std::set<int> g_activeGesturePointers;
@@ -176,7 +187,7 @@ u32 GamepadGetTouchIconColor(ImageID img) {
 	// with the optional built-in PlayStation face-button color style.
 	if (!g_Config.sTouchSkinId.empty() || g_Config.iTouchButtonColorStyle == 0)
 		return 0xFFFFFF;
-	if (img == ImageID("I_TRIANGLE"))
+	if (img == ImageID("I_TRIANGLE") || img == ImageID("I_SKIN_TRIANGLE"))
 		return 0x36D66B;  // PlayStation green
 	if (img == ImageID("I_CIRCLE"))
 		return 0xE94B55;  // PlayStation red
@@ -1019,8 +1030,13 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 	const ImageID roundImage = g_Config.iTouchButtonStyle ? ImageID("I_ROUND_LINE") : ImageID("I_ROUND");
 	const ImageID rectImage = g_Config.iTouchButtonStyle ? ImageID("I_RECT_LINE") : ImageID("I_RECT");
 	const ImageID shoulderImage = g_Config.iTouchButtonStyle ? ImageID("I_SHOULDER_LINE") : ImageID("I_SHOULDER");
-	const ImageID stickImage = g_Config.iTouchButtonStyle ? ImageID("I_STICK_LINE") : ImageID("I_STICK");
-	const ImageID stickBg = g_Config.iTouchButtonStyle ? ImageID("I_STICK_BG_LINE") : ImageID("I_STICK_BG");
+	const ImageID stickImage = g_Config.iTouchButtonStyle
+		? TouchSkinImageOrDefault("I_SKIN_STICK_LINE", ImageID("I_STICK_LINE"))
+		: TouchSkinImageOrDefault("I_SKIN_STICK", ImageID("I_STICK"));
+	const ImageID stickBg = g_Config.iTouchButtonStyle
+		? TouchSkinImageOrDefault("I_SKIN_STICK_BG_LINE", ImageID("I_STICK_BG_LINE"))
+		: TouchSkinImageOrDefault("I_SKIN_STICK_BG", ImageID("I_STICK_BG"));
+	const ImageID stickDownImage = TouchSkinImageOrDefault("I_SKIN_STICK", ImageID("I_STICK"));
 
 	auto addPSPButton = [this, buttonLayoutParams](int buttonBit, const char *key, ImageID bgImg, ImageID bgDownImg, ImageID img, const ConfigTouchPos &touch, ButtonOffset off = { 0, 0 }) -> PSPButton * {
 		if (touch.show) {
@@ -1040,10 +1056,33 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 			_dbg_assert_(cfg.shape < ARRAY_SIZE(customKeyShapes));
 			_dbg_assert_(cfg.image < ARRAY_SIZE(customKeyImages));
 
+			static const char *customSkinImages[] = {
+				"I_SKIN_CUSTOM_1", "I_SKIN_CUSTOM_2", "I_SKIN_CUSTOM_3", "I_SKIN_CUSTOM_4", "I_SKIN_CUSTOM_5", "I_SKIN_CUSTOM_6",
+				"I_SKIN_CUSTOM_A", "I_SKIN_CUSTOM_B", "I_SKIN_CUSTOM_C", "I_SKIN_CUSTOM_D", "I_SKIN_CUSTOM_E", "I_SKIN_CUSTOM_F",
+				"I_SKIN_CIRCLE", "I_SKIN_CROSS", "I_SKIN_SQUARE", "I_SKIN_TRIANGLE", "I_SKIN_L", "I_SKIN_R", "I_SKIN_START", "I_SKIN_SELECT",
+				"I_SKIN_CROSS", "I_SKIN_SQUARE", "I_SKIN_TRIANGLE",
+				"I_SKIN_ARROW", "I_SKIN_ARROW", "I_SKIN_ARROW", "I_SKIN_ARROW",
+				"I_SKIN_CUSTOM_GEAR", "I_SKIN_CUSTOM_ROTATE_LEFT", "I_SKIN_CUSTOM_ROTATE_RIGHT",
+				"I_SKIN_CUSTOM_ARROW_LEFT", "I_SKIN_CUSTOM_ARROW_RIGHT", "I_SKIN_CUSTOM_ARROW_UP", "I_SKIN_CUSTOM_ARROW_DOWN",
+				"I_SKIN_CUSTOM_MORE", nullptr,
+			};
+			static_assert(ARRAY_SIZE(customSkinImages) == ARRAY_SIZE(customKeyImages), "Skin icon mapping must match custom button image indices");
+
+			ImageID customIcon = customKeyImages[cfg.image].i;
+			if (customSkinImages[cfg.image])
+				customIcon = TouchSkinImageOrDefault(customSkinImages[cfg.image], customIcon);
+
+			ImageID customShape = customKeyShapes[cfg.shape].i;
+			ImageID customShapeLine = customKeyShapes[cfg.shape].l;
+			if (cfg.shape >= 5 && cfg.shape <= 8) {
+				customShape = TouchSkinImageOrDefault("I_SKIN_DIR", customShape);
+				customShapeLine = TouchSkinImageOrDefault("I_SKIN_DIR_LINE", customShapeLine);
+			}
+
 			// Note: cfg.shape and cfg.image are bounds-checked elsewhere.
 			auto aux = Add(new CustomButton(cfg.key, key, cfg.toggle, cfg.repeat, controlMapper,
-					g_Config.iTouchButtonStyle == 0 ? customKeyShapes[cfg.shape].i : customKeyShapes[cfg.shape].l, customKeyShapes[cfg.shape].i,
-					customKeyImages[cfg.image].i, touch.scale, customKeyShapes[cfg.shape].d, buttonLayoutParams(touch)));
+					g_Config.iTouchButtonStyle == 0 ? customShape : customShapeLine, customShape,
+					customIcon, touch.scale, customKeyShapes[cfg.shape].d, buttonLayoutParams(touch)));
 			aux->SetAngle(customKeyImages[cfg.image].r, customKeyShapes[cfg.shape].r);
 			aux->FlipImageH(customKeyShapes[cfg.shape].f);
 			return aux;
@@ -1052,7 +1091,8 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 	};
 
 	if (config.touchPauseKey.show) {
-		auto button = addBoolButton(pause, "Pause button", roundImage, ImageID("I_ROUND"), ImageID("I_HAMBURGER"), config.touchPauseKey);
+		auto button = addBoolButton(pause, "Pause button", roundImage, ImageID("I_ROUND"),
+			TouchSkinImageOrDefault("I_SKIN_PAUSE", ImageID("I_HAMBURGER")), config.touchPauseKey);
 		if (button) {
 			// The user is not allowed to hide this completely on some platforms - it must be findable.
 			button->SetMinimumAlpha(0.1f);
@@ -1061,18 +1101,25 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 
 	// touchActionButtonCenter.show will always be true, since that's the default.
 	if (config.bShowTouchCircle)
-		addPSPButton(CTRL_CIRCLE, "Circle button", roundImage, ImageID("I_ROUND"), ImageID("I_CIRCLE"), config.touchActionButtonCenter, circleOffset);
+		addPSPButton(CTRL_CIRCLE, "Circle button", roundImage, ImageID("I_ROUND"),
+			TouchSkinImageOrDefault("I_SKIN_CIRCLE", ImageID("I_CIRCLE")), config.touchActionButtonCenter, circleOffset);
 	if (config.bShowTouchCross)
-		addPSPButton(CTRL_CROSS, "Cross button", roundImage, ImageID("I_ROUND"), ImageID("I_CROSS"), config.touchActionButtonCenter, crossOffset);
+		addPSPButton(CTRL_CROSS, "Cross button", roundImage, ImageID("I_ROUND"),
+			TouchSkinImageOrDefault("I_SKIN_CROSS", ImageID("I_CROSS")), config.touchActionButtonCenter, crossOffset);
 	if (config.bShowTouchTriangle)
-		addPSPButton(CTRL_TRIANGLE, "Triangle button", roundImage, ImageID("I_ROUND"), ImageID("I_TRIANGLE"), config.touchActionButtonCenter, triangleOffset);
+		addPSPButton(CTRL_TRIANGLE, "Triangle button", roundImage, ImageID("I_ROUND"),
+			TouchSkinImageOrDefault("I_SKIN_TRIANGLE", ImageID("I_TRIANGLE")), config.touchActionButtonCenter, triangleOffset);
 	if (config.bShowTouchSquare)
-		addPSPButton(CTRL_SQUARE, "Square button", roundImage, ImageID("I_ROUND"), ImageID("I_SQUARE"), config.touchActionButtonCenter, squareOffset);
+		addPSPButton(CTRL_SQUARE, "Square button", roundImage, ImageID("I_ROUND"),
+			TouchSkinImageOrDefault("I_SKIN_SQUARE", ImageID("I_SQUARE")), config.touchActionButtonCenter, squareOffset);
 
-	addPSPButton(CTRL_START, "Start button", rectImage, ImageID("I_RECT"), ImageID("I_START"), config.touchStartKey);
-	addPSPButton(CTRL_SELECT, "Select button", rectImage, ImageID("I_RECT"), ImageID("I_SELECT"), config.touchSelectKey);
+	addPSPButton(CTRL_START, "Start button", rectImage, ImageID("I_RECT"),
+		TouchSkinImageOrDefault("I_SKIN_START", ImageID("I_START")), config.touchStartKey);
+	addPSPButton(CTRL_SELECT, "Select button", rectImage, ImageID("I_RECT"),
+		TouchSkinImageOrDefault("I_SKIN_SELECT", ImageID("I_SELECT")), config.touchSelectKey);
 
-	BoolButton *fastForward = addBoolButton(&PSP_CoreParameter().fastForward, "Fast-forward button", rectImage, ImageID("I_RECT"), ImageID("I_FAST_FORWARD_LINE"), config.touchFastForwardKey);
+	BoolButton *fastForward = addBoolButton(&PSP_CoreParameter().fastForward, "Fast-forward button", rectImage,
+		ImageID("I_RECT"), TouchSkinImageOrDefault("I_SKIN_FAST_FORWARD", ImageID("I_FAST_FORWARD_LINE")), config.touchFastForwardKey);
 	if (fastForward) {
 		fastForward->OnChange.Add([](UI::EventParams &e) {
 			if (e.a && coreState == CORE_STEPPING_CPU) {
@@ -1081,24 +1128,30 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 		});
 	}
 
-	addPSPButton(CTRL_LTRIGGER, "Left shoulder button", shoulderImage, ImageID("I_SHOULDER"), ImageID("I_L"), config.touchLKey);
-	PSPButton *rTrigger = addPSPButton(CTRL_RTRIGGER, "Right shoulder button", shoulderImage, ImageID("I_SHOULDER"), ImageID("I_R"), config.touchRKey);
+	addPSPButton(CTRL_LTRIGGER, "Left shoulder button", shoulderImage, ImageID("I_SHOULDER"),
+		TouchSkinImageOrDefault("I_SKIN_L", ImageID("I_L")), config.touchLKey);
+	PSPButton *rTrigger = addPSPButton(CTRL_RTRIGGER, "Right shoulder button", shoulderImage, ImageID("I_SHOULDER"),
+		TouchSkinImageOrDefault("I_SKIN_R", ImageID("I_R")), config.touchRKey);
 	if (rTrigger)
 		rTrigger->FlipImageH(true);
 
 	if (config.touchDpad.show) {
-		const ImageID dirImage = g_Config.iTouchButtonStyle ? ImageID("I_DIR_LINE") : ImageID("I_DIR");
-		Add(new PSPDpad(dirImage, "D-pad", ImageID("I_DIR"), ImageID("I_ARROW"), config.touchDpad.scale, config.fDpadSpacing, buttonLayoutParams(config.touchDpad)));
+		const ImageID dirImage = g_Config.iTouchButtonStyle
+			? TouchSkinImageOrDefault("I_SKIN_DIR_LINE", ImageID("I_DIR_LINE"))
+			: TouchSkinImageOrDefault("I_SKIN_DIR", ImageID("I_DIR"));
+		const ImageID dirDownImage = TouchSkinImageOrDefault("I_SKIN_DIR", ImageID("I_DIR"));
+		const ImageID dirArrowImage = TouchSkinImageOrDefault("I_SKIN_ARROW", ImageID("I_ARROW"));
+		Add(new PSPDpad(dirImage, "D-pad", dirDownImage, dirArrowImage, config.touchDpad.scale, config.fDpadSpacing, buttonLayoutParams(config.touchDpad)));
 	}
 
 	if (config.touchAnalogStick.show)
-		Add(new PSPStick(stickBg, "Left analog stick", stickImage, ImageID("I_STICK"), 0, config.touchAnalogStick.scale, buttonLayoutParams(config.touchAnalogStick)));
+		Add(new PSPStick(stickBg, "Left analog stick", stickImage, stickDownImage, 0, config.touchAnalogStick.scale, buttonLayoutParams(config.touchAnalogStick)));
 
 	if (config.touchRightAnalogStick.show) {
 		if (g_Config.bRightAnalogCustom)
-			Add(new PSPCustomStick(stickBg, "Right analog stick", stickImage, ImageID("I_STICK"), 1, config.touchRightAnalogStick.scale, buttonLayoutParams(config.touchRightAnalogStick)));
+			Add(new PSPCustomStick(stickBg, "Right analog stick", stickImage, stickDownImage, 1, config.touchRightAnalogStick.scale, buttonLayoutParams(config.touchRightAnalogStick)));
 		else
-			Add(new PSPStick(stickBg, "Right analog stick", stickImage, ImageID("I_STICK"), 1, config.touchRightAnalogStick.scale, buttonLayoutParams(config.touchRightAnalogStick)));
+			Add(new PSPStick(stickBg, "Right analog stick", stickImage, stickDownImage, 1, config.touchRightAnalogStick.scale, buttonLayoutParams(config.touchRightAnalogStick)));
 	}
 
 	// Sanitize custom button images, while adding them.

@@ -1,7 +1,9 @@
+#include <algorithm>
 #include <string>
 #include <cstring>
 #include <cstdlib>
 #include <utility>
+#include <vector>
 
 #include "Common/File/Path.h"
 #include "Common/File/FileUtil.h"
@@ -202,6 +204,44 @@ static const ImageMeta g_uiImageIDs[] = {
 	{"I_ARCHIVE_ZIP", false},
 	{"I_ARCHIVE_7Z", false},
 	{"I_ARCHIVE_RAR", false},
+	// Dedicated skin-only atlas entries. Never replace native UI icons globally.
+	{"I_SKIN_TRIANGLE", true},
+	{"I_SKIN_CIRCLE", true},
+	{"I_SKIN_CROSS", true},
+	{"I_SKIN_SQUARE", true},
+	{"I_SKIN_START", true},
+	{"I_SKIN_SELECT", true},
+	{"I_SKIN_PAUSE", true},
+	{"I_SKIN_FAST_FORWARD", true},
+	{"I_SKIN_L", true},
+	{"I_SKIN_R", true},
+	{"I_SKIN_DIR", false},
+	{"I_SKIN_DIR_LINE", true},
+	{"I_SKIN_ARROW", false},
+	{"I_SKIN_STICK_BG", false},
+	{"I_SKIN_STICK_BG_LINE", true},
+	{"I_SKIN_STICK", false},
+	{"I_SKIN_STICK_LINE", true},
+	{"I_SKIN_CUSTOM_1", true},
+	{"I_SKIN_CUSTOM_2", true},
+	{"I_SKIN_CUSTOM_3", true},
+	{"I_SKIN_CUSTOM_4", true},
+	{"I_SKIN_CUSTOM_5", true},
+	{"I_SKIN_CUSTOM_6", true},
+	{"I_SKIN_CUSTOM_A", true},
+	{"I_SKIN_CUSTOM_B", true},
+	{"I_SKIN_CUSTOM_C", true},
+	{"I_SKIN_CUSTOM_D", true},
+	{"I_SKIN_CUSTOM_E", true},
+	{"I_SKIN_CUSTOM_F", true},
+	{"I_SKIN_CUSTOM_GEAR", false},
+	{"I_SKIN_CUSTOM_ROTATE_LEFT", true},
+	{"I_SKIN_CUSTOM_ROTATE_RIGHT", true},
+	{"I_SKIN_CUSTOM_ARROW_LEFT", true},
+	{"I_SKIN_CUSTOM_ARROW_RIGHT", true},
+	{"I_SKIN_CUSTOM_ARROW_UP", true},
+	{"I_SKIN_CUSTOM_ARROW_DOWN", true},
+	{"I_SKIN_CUSTOM_MORE", true},
 };
 
 static std::string PNGNameFromID(std::string_view id) {
@@ -225,6 +265,81 @@ static int GetImageIndex(const ImageMeta *imageIDs, size_t imageCount, std::stri
 
 static bool IsImageID(const ImageMeta *imageIDs, size_t imageCount, std::string_view id) {
 	return GetImageIndex(imageIDs, imageCount, id) != -1;
+}
+
+// Replace skin artwork without changing the dimensions of the native atlas image.
+// The native image dimensions are consumed by touch-control layout and rendering,
+// so skin PNG dimensions must never become control geometry.
+static bool ReplaceImageKeepingNativeSize(Image &target, const std::vector<uint8_t> &pngData) {
+	if (target.IsEmpty() || target.w <= 0 || target.h <= 0 || pngData.empty())
+		return false;
+
+	int sourceW = 0;
+	int sourceH = 0;
+	unsigned char *source = nullptr;
+	if (!pngLoadPtr(pngData.data(), pngData.size(), &sourceW, &sourceH, &source) || !source)
+		return false;
+	if (sourceW <= 0 || sourceH <= 0) {
+		free(source);
+		return false;
+	}
+
+	// Fit the complete skin canvas inside the native canvas. This preserves
+	// aspect ratio and prevents artwork from being clipped or enlarging controls.
+	const float fit = std::min((float)target.w / sourceW, (float)target.h / sourceH);
+	const int drawW = std::max(1, std::min(target.w, (int)(sourceW * fit + 0.5f)));
+	const int drawH = std::max(1, std::min(target.h, (int)(sourceH * fit + 0.5f)));
+	const int offsetX = (target.w - drawW) / 2;
+	const int offsetY = (target.h - drawH) / 2;
+
+	std::vector<uint8_t> output((size_t)target.w * target.h * 4, 0);
+	for (int y = 0; y < drawH; ++y) {
+		float sy = ((y + 0.5f) * sourceH / drawH) - 0.5f;
+		sy = std::max(0.0f, std::min((float)(sourceH - 1), sy));
+		const int y0 = (int)sy;
+		const int y1 = std::min(sourceH - 1, y0 + 1);
+		const float fy = sy - y0;
+
+		for (int x = 0; x < drawW; ++x) {
+			float sx = ((x + 0.5f) * sourceW / drawW) - 0.5f;
+			sx = std::max(0.0f, std::min((float)(sourceW - 1), sx));
+			const int x0 = (int)sx;
+			const int x1 = std::min(sourceW - 1, x0 + 1);
+			const float fx = sx - x0;
+
+			const size_t p00 = ((size_t)y0 * sourceW + x0) * 4;
+			const size_t p10 = ((size_t)y0 * sourceW + x1) * 4;
+			const size_t p01 = ((size_t)y1 * sourceW + x0) * 4;
+			const size_t p11 = ((size_t)y1 * sourceW + x1) * 4;
+			const float weights[4] = {
+				(1.0f - fx) * (1.0f - fy), fx * (1.0f - fy),
+				(1.0f - fx) * fy, fx * fy,
+			};
+			const size_t pixels[4] = { p00, p10, p01, p11 };
+
+			float alpha = 0.0f;
+			float premul[3] = { 0.0f, 0.0f, 0.0f };
+			for (int i = 0; i < 4; ++i) {
+				const float a = source[pixels[i] + 3] / 255.0f;
+				alpha += weights[i] * a;
+				for (int channel = 0; channel < 3; ++channel)
+					premul[channel] += weights[i] * (source[pixels[i] + channel] / 255.0f) * a;
+			}
+
+			const size_t out = ((size_t)(y + offsetY) * target.w + (x + offsetX)) * 4;
+			if (alpha > 0.0001f) {
+				for (int channel = 0; channel < 3; ++channel)
+					output[out + channel] = (uint8_t)std::min(255.0f, std::max(0.0f, premul[channel] / alpha * 255.0f + 0.5f));
+			}
+			output[out + 3] = (uint8_t)std::min(255.0f, std::max(0.0f, alpha * 255.0f + 0.5f));
+		}
+	}
+
+	// Keep the native dimensions and native scale metadata unchanged.
+	memcpy(target.dat.data(), output.data(), output.size());
+	free(source);
+	target.ConvertToPremultipliedAlpha();
+	return true;
 }
 
 static bool RasterizeSVG(std::string_view filename, float dpiScale, int maxTextureSize, const ImageMeta *imageIDs, size_t imageCount, std::vector<Image> *images) {
@@ -396,49 +511,90 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 		}
 	}
 
-	// Apply the selected per-game touch skin before packing the UI atlas. This
-	// keeps the normal atlas rendering path, button geometry, and GPU lifecycle.
+	// Build selected per-game artwork into skin-only atlas entries before packing.
+	// Native UI images remain untouched; only GamepadEmu selects these copies.
 	if (!g_Config.sTouchSkinId.empty()) {
 		Path skinPath = GetSysDirectory(DIRECTORY_SYSTEM) / "touchskins" / (g_Config.sTouchSkinId + ".zip");
 		TouchSkin::Package package;
 		std::string skinError;
 		if (TouchSkin::LoadPackageFromZip(skinPath, &package, &skinError) && package.id == g_Config.sTouchSkinId) {
-			static const std::pair<const char *, const char *> skinImageMap[] = {
-				{"triangle", "I_TRIANGLE"}, {"circle", "I_CIRCLE"},
-				{"cross", "I_CROSS"}, {"square", "I_SQUARE"},
-				{"start", "I_START"}, {"select", "I_SELECT"},
-				{"l", "I_L"}, {"r", "I_R"},
-				{"dpad", "I_DIR"}, {"dpad_line", "I_DIR_LINE"}, {"dpad_arrow", "I_ARROW"},
-				{"analog_base", "I_STICK_BG"}, {"analog_base_line", "I_STICK_BG_LINE"},
-				{"analog_stick", "I_STICK"}, {"analog_stick_line", "I_STICK_LINE"},
-				// These atlas entries are used by PPSSPP's configurable combo/custom buttons.
-				{"custom_1", "I_1"}, {"custom_2", "I_2"}, {"custom_3", "I_3"},
-				{"custom_4", "I_4"}, {"custom_5", "I_5"}, {"custom_6", "I_6"},
-				{"custom_a", "I_A"}, {"custom_b", "I_B"}, {"custom_c", "I_C"},
-				{"custom_d", "I_D"}, {"custom_e", "I_E"}, {"custom_f", "I_F"},
-				{"custom_gear", "I_GEAR"}, {"custom_rotate_left", "I_ROTATE_LEFT"},
-				{"custom_rotate_right", "I_ROTATE_RIGHT"}, {"custom_arrow_left", "I_ARROW_LEFT"},
-				{"custom_arrow_right", "I_ARROW_RIGHT"}, {"custom_arrow_up", "I_ARROW_UP"},
-				{"custom_arrow_down", "I_ARROW_DOWN"}, {"custom_more", "I_THREE_DOTS"},
+			struct SkinImageMap {
+				const char *key;
+				const char *nativeId;
+				const char *skinId;
 			};
+			static const SkinImageMap skinImageMap[] = {
+				{"triangle", "I_TRIANGLE", "I_SKIN_TRIANGLE"},
+				{"circle", "I_CIRCLE", "I_SKIN_CIRCLE"},
+				{"cross", "I_CROSS", "I_SKIN_CROSS"},
+				{"square", "I_SQUARE", "I_SKIN_SQUARE"},
+				{"start", "I_START", "I_SKIN_START"},
+				{"select", "I_SELECT", "I_SKIN_SELECT"},
+				{"pause", "I_HAMBURGER", "I_SKIN_PAUSE"},
+				{"fast_forward", "I_FAST_FORWARD_LINE", "I_SKIN_FAST_FORWARD"},
+				{"l", "I_L", "I_SKIN_L"},
+				{"r", "I_R", "I_SKIN_R"},
+				{"dpad", "I_DIR", "I_SKIN_DIR"},
+				{"dpad_line", "I_DIR_LINE", "I_SKIN_DIR_LINE"},
+				{"dpad_arrow", "I_ARROW", "I_SKIN_ARROW"},
+				{"analog_base", "I_STICK_BG", "I_SKIN_STICK_BG"},
+				{"analog_base_line", "I_STICK_BG_LINE", "I_SKIN_STICK_BG_LINE"},
+				{"analog_stick", "I_STICK", "I_SKIN_STICK"},
+				{"analog_stick_line", "I_STICK_LINE", "I_SKIN_STICK_LINE"},
+				{"custom_1", "I_1", "I_SKIN_CUSTOM_1"},
+				{"custom_2", "I_2", "I_SKIN_CUSTOM_2"},
+				{"custom_3", "I_3", "I_SKIN_CUSTOM_3"},
+				{"custom_4", "I_4", "I_SKIN_CUSTOM_4"},
+				{"custom_5", "I_5", "I_SKIN_CUSTOM_5"},
+				{"custom_6", "I_6", "I_SKIN_CUSTOM_6"},
+				{"custom_a", "I_A", "I_SKIN_CUSTOM_A"},
+				{"custom_b", "I_B", "I_SKIN_CUSTOM_B"},
+				{"custom_c", "I_C", "I_SKIN_CUSTOM_C"},
+				{"custom_d", "I_D", "I_SKIN_CUSTOM_D"},
+				{"custom_e", "I_E", "I_SKIN_CUSTOM_E"},
+				{"custom_f", "I_F", "I_SKIN_CUSTOM_F"},
+				{"custom_gear", "I_GEAR", "I_SKIN_CUSTOM_GEAR"},
+				{"custom_rotate_left", "I_ROTATE_LEFT", "I_SKIN_CUSTOM_ROTATE_LEFT"},
+				{"custom_rotate_right", "I_ROTATE_RIGHT", "I_SKIN_CUSTOM_ROTATE_RIGHT"},
+				{"custom_arrow_left", "I_ARROW_LEFT", "I_SKIN_CUSTOM_ARROW_LEFT"},
+				{"custom_arrow_right", "I_ARROW_RIGHT", "I_SKIN_CUSTOM_ARROW_RIGHT"},
+				{"custom_arrow_up", "I_ARROW_UP", "I_SKIN_CUSTOM_ARROW_UP"},
+				{"custom_arrow_down", "I_ARROW_DOWN", "I_SKIN_CUSTOM_ARROW_DOWN"},
+				{"custom_more", "I_THREE_DOTS", "I_SKIN_CUSTOM_MORE"},
+			};
+			// Create skin-only copies for every supported key first. Missing
+			// optional PNGs then naturally fall back to native artwork.
+			for (const auto &mapping : skinImageMap) {
+				int nativeIndex = GetImageIndex(imageIDs, imageCount, mapping.nativeId);
+				int skinIndex = GetImageIndex(imageIDs, imageCount, mapping.skinId);
+				if (nativeIndex < 0 || skinIndex < 0)
+					continue;
+
+				const Image &nativeImage = images[nativeIndex];
+				Image &skinImage = images[skinIndex];
+				if (nativeImage.IsEmpty() || nativeImage.w <= 0 || nativeImage.h <= 0)
+					continue;
+
+				skinImage.resize(nativeImage.w, nativeImage.h);
+				memcpy(skinImage.dat.data(), nativeImage.dat.data(), nativeImage.dat.size() * sizeof(u32));
+				skinImage.scale = nativeImage.scale;
+			}
+
 			int replaced = 0;
 			for (const auto &mapping : skinImageMap) {
-				auto pngIt = package.pngFiles.find(mapping.first);
+				auto pngIt = package.pngFiles.find(mapping.key);
 				if (pngIt == package.pngFiles.end())
 					continue;
-				int imageIndex = GetImageIndex(imageIDs, imageCount, mapping.second);
-				if (imageIndex < 0)
+
+				int skinIndex = GetImageIndex(imageIDs, imageCount, mapping.skinId);
+				if (skinIndex < 0)
 					continue;
-				int width = 0;
-				int height = 0;
-				unsigned char *rgba = nullptr;
-				if (!pngLoadPtr(pngIt->second.data(), pngIt->second.size(), &width, &height, &rgba) || !rgba)
+
+				Image &skinImage = images[skinIndex];
+				if (!ReplaceImageKeepingNativeSize(skinImage, pngIt->second)) {
+					WARN_LOG(Log::System, "Could not apply touch skin image '%s': invalid source or missing native atlas image", mapping.key);
 					continue;
-				Image &target = images[imageIndex];
-				target.resize(width, height);
-				memcpy(target.dat.data(), rgba, (size_t)width * height * 4);
-				free(rgba);
-				target.ConvertToPremultipliedAlpha();
+				}
 				replaced++;
 			}
 			INFO_LOG(Log::System, "Applied %d touch skin images from '%s'", replaced, package.id.c_str());
@@ -489,6 +645,9 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 		} else if (equals(imageIDs[i].id, "I_EMPTY")) {
 			img.resize(16, 16);
 			img.fill(0);
+		} else if (imageIDs[i].id.substr(0, 7) == "I_SKIN_") {
+			// Optional skin-only atlas entries remain empty unless a valid package
+			// supplied them. They are never loaded from the built-in UI image folder.
 		} else {
 			std::string name = "ui_images/";
 			std::string pngName = PNGNameFromID(imageIDs[i].id);

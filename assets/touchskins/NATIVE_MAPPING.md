@@ -1,0 +1,71 @@
+# TU-PPSSPP Native Touch-Control Mapping
+
+This document records the native control composition on the `feature/custom-touch-skins-1.20.4` base. It is the reference for creating per-game artwork packages.
+
+## Geometry contract
+
+- The native UI atlas is rasterized from `ui_images/images.svg` and `ui_images/buttons.svg` at the device's DPI scale.
+- `AtlasImage::w/h` are the rasterized native dimensions used by the control classes.
+- `MultiTouchButton::GetContentDimensions()` uses the background image dimensions multiplied by the configured button scale.
+- `PSPDpad::GetContentDimensions()` uses the arrow image width, D-pad radius, spacing, and scale to calculate one square component.
+- `PSPStick::GetContentDimensions()` measures the native analog background image and multiplies by its configured scale.
+- The selected skin must replace pixels only. It must not replace native atlas width/height, layout coordinates, configured scales, or hitboxes.
+- Skin PNGs are aspect-fitted into a dedicated skin-only atlas canvas copied from the native image. Their source pixel dimensions do not become runtime control dimensions.
+- Skin artwork uses separate `I_SKIN_*` atlas IDs. Native global IDs such as `I_TRIANGLE` and `I_CIRCLE` remain untouched; only `I_SKIN_*` copies are changed, so loading spinners and unrelated PPSSPP UI keep their original artwork.
+
+## Native control map
+
+| Logical skin key | Native source ID → skin-only ID | Runtime component / role | Notes |
+|---|---|---|---|
+| `triangle` | `I_TRIANGLE` → `I_SKIN_TRIANGLE` | `PSPButton` foreground | Round background remains native |
+| `circle` | `I_CIRCLE` → `I_SKIN_CIRCLE` | `PSPButton` foreground | Round background remains native |
+| `cross` | `I_CROSS` → `I_SKIN_CROSS` | `PSPButton` foreground | Round background remains native |
+| `square` | `I_SQUARE` → `I_SKIN_SQUARE` | `PSPButton` foreground | Round background remains native |
+| `start` | `I_START` → `I_SKIN_START` | `PSPButton` foreground | Rectangular background remains native |
+| `select` | `I_SELECT` → `I_SKIN_SELECT` | `PSPButton` foreground | Rectangular background remains native |
+| `pause` | `I_HAMBURGER` → `I_SKIN_PAUSE` | `BoolButton` foreground | Pause/menu control |
+| `fast_forward` | `I_FAST_FORWARD_LINE` → `I_SKIN_FAST_FORWARD` | `BoolButton` foreground | Fast-forward control |
+| `l` | `I_L` → `I_SKIN_L` | `PSPButton` foreground | Shoulder background remains native |
+| `r` | `I_R` → `I_SKIN_R` | `PSPButton` foreground | Source flips this icon horizontally |
+| `dpad` | `I_DIR` → `I_SKIN_DIR` | `PSPDpad` base | One native D-pad component |
+| `dpad_line` | `I_DIR_LINE` → `I_SKIN_DIR_LINE` | `PSPDpad` line-style base | Selected by native button style |
+| `dpad_arrow` | `I_ARROW` → `I_SKIN_ARROW` | `PSPDpad` directional overlay | One arrow is drawn four times with 90-degree rotations |
+| `analog_base` | `I_STICK_BG` → `I_SKIN_STICK_BG` | `PSPStick` background | Left/right stick background |
+| `analog_base_line` | `I_STICK_BG_LINE` → `I_SKIN_STICK_BG_LINE` | `PSPStick` line-style background | Selected by native button style |
+| `analog_stick` | `I_STICK` → `I_SKIN_STICK` | `PSPStick` movable head | Position follows analog input |
+| `analog_stick_line` | `I_STICK_LINE` → `I_SKIN_STICK_LINE` | `PSPStick` line-style head | Selected by native button style |
+
+### Configurable extra buttons
+
+| Logical skin key | Native atlas ID |
+|---|---|
+| `custom_1` ... `custom_6` | `I_1` ... `I_6` → `I_SKIN_CUSTOM_1` ... `I_SKIN_CUSTOM_6` |
+| `custom_a` ... `custom_f` | `I_A` ... `I_F` → `I_SKIN_CUSTOM_A` ... `I_SKIN_CUSTOM_F` |
+| `custom_gear` | `I_GEAR` → `I_SKIN_CUSTOM_GEAR` |
+| `custom_rotate_left` | `I_ROTATE_LEFT` → `I_SKIN_CUSTOM_ROTATE_LEFT` |
+| `custom_rotate_right` | `I_ROTATE_RIGHT` → `I_SKIN_CUSTOM_ROTATE_RIGHT` |
+| `custom_arrow_left` | `I_ARROW_LEFT` → `I_SKIN_CUSTOM_ARROW_LEFT` |
+| `custom_arrow_right` | `I_ARROW_RIGHT` → `I_SKIN_CUSTOM_ARROW_RIGHT` |
+| `custom_arrow_up` | `I_ARROW_UP` → `I_SKIN_CUSTOM_ARROW_UP` |
+| `custom_arrow_down` | `I_ARROW_DOWN` → `I_SKIN_CUSTOM_ARROW_DOWN` |
+| `custom_more` | `I_THREE_DOTS` → `I_SKIN_CUSTOM_MORE` |
+
+Custom-button artwork is copied into separate `I_SKIN_*` atlas entries and changes the visual icon only. Shape, control mapping, toggle/repeat behavior, angle/flip behavior, configured position, scale, and touch hitbox remain controlled by PPSSPP configuration.
+
+## D-pad geometry and input
+
+The D-pad is not four separate touch buttons. `CreatePadLayout()` adds one `PSPDpad` instance. Its draw method renders the same arrow image at four offsets around the center, rotating it by 90 degrees for each direction. Its touch method calculates the direction from the pointer's offset relative to the component center and applies the configured four-way/eight-way behavior.
+
+Do not package four complete directional pads or four separate arrow buttons. Supply one D-pad base and one directional arrow.
+
+## Source references
+
+- [GamepadEmu.cpp](../../UI/GamepadEmu.cpp): button composition, layout parameters, D-pad draw/touch logic, analog rendering.
+- [GamepadEmu.h](../../UI/GamepadEmu.h): component classes and native constants.
+- [UIAtlas.cpp](../../UI/UIAtlas.cpp): atlas rasterization, native-size skin copies, and isolated skin image replacement.
+- [TouchSkinPackage.h](../../UI/TouchSkinPackage.h): ZIP manifest keys and PNG validation.
+- [FORMAT.md](FORMAT.md): skin package structure and supported logical keys.
+
+## Pause/menu behavior
+
+The pause screen forces the in-game touch overlay opacity to zero while the pause/menu UI is active, then refreshes touch activity and restores normal opacity when returning to gameplay. The skin-only atlas IDs are not used by pause-menu UI elements or loading animations.

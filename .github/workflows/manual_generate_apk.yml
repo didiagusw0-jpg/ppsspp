@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/custom-touch-skins-1.20.4
+      - feature/native-touch-skin-mapping-v1
     paths:
       - 'Core/**'
       - 'UI/**'
