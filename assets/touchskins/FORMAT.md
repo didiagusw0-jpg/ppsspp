@@ -29,6 +29,14 @@ MySkin.zip
     analog_stick_line.png
     custom_1.png ... custom_6.png
     custom_a.png ... custom_f.png
+    custom_gear.png
+    custom_rotate_left.png
+    custom_rotate_right.png
+    custom_arrow_left.png
+    custom_arrow_right.png
+    custom_arrow_up.png
+    custom_arrow_down.png
+    custom_more.png
 ```
 
 ## Image rules
@@ -54,7 +62,9 @@ The `images` object maps logical control names to package-relative PNG paths.
 - `dpad_arrow`: directional arrow overlay. PPSSPP rotates this one image for each direction.
 - `analog_base` / `analog_base_line`: classic / line-style analog background.
 - `analog_stick` / `analog_stick_line`: classic / line-style analog stick head.
-- `custom_1` through `custom_6`, and `custom_a` through `custom_f`: icons used by PPSSPP's configurable extra/combo buttons. These replace the corresponding built-in symbols wherever those symbols are used, without changing the button's assigned input combination, toggle, or repeat behavior.
+- `custom_1` through `custom_6`, and `custom_a` through `custom_f`: numbered and lettered icons used by PPSSPP's configurable extra/combo buttons.
+- `custom_gear`, `custom_rotate_left`, `custom_rotate_right`, `custom_arrow_left`, `custom_arrow_right`, `custom_arrow_up`, `custom_arrow_down`, and `custom_more`: optional alternate symbols available in the custom-button layout editor.
+- Custom-button artwork changes only the icon. It does not change the button's assigned input combination, toggle, repeat behavior, hitbox, or configured position and size. Symbols shared with standard controls (such as the PSP face buttons and D-pad arrow) use the corresponding standard skin keys above.
 
 Use the variant matching the PPSSPP button style selected in settings. If only one variant is
 provided, the other style continues to use its built-in artwork.
