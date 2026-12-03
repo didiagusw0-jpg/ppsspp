@@ -482,6 +482,7 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				{"triangle", "I_TRIANGLE"}, {"circle", "I_CIRCLE"},
 				{"cross", "I_CROSS"}, {"square", "I_SQUARE"},
 				{"start", "I_START"}, {"select", "I_SELECT"},
+				{"pause", "I_HAMBURGER"}, {"fast_forward", "I_FAST_FORWARD_LINE"},
 				{"l", "I_L"}, {"r", "I_R"},
 				{"dpad", "I_DIR"}, {"dpad_line", "I_DIR_LINE"}, {"dpad_arrow", "I_ARROW"},
 				{"analog_base", "I_STICK_BG"}, {"analog_base_line", "I_STICK_BG_LINE"},
