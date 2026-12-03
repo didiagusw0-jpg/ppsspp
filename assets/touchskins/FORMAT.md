@@ -66,6 +66,7 @@ These limits are importer requirements, not a claim that the importer is already
 
 ## Status
 
-This is a format specification only. The runtime ZIP importer, image decoder/texture
-lifetime management, skin selector, and live renderer integration are not implemented
-yet. Do not install a ZIP based on this draft in PPSSPP until those features land.
+This is a format specification only. A bounded ZIP/manifest/PNG validation reader has been added in `UI/TouchSkinPackage.h`.
+It reads referenced PNG bytes into memory and rejects unsafe archives. The Android
+import screen, persistent skin registry, GPU texture lifetime management, dynamic
+skin selector, and live renderer integration are not implemented yet. Do not install a ZIP based on this draft in PPSSPP until those features land.
