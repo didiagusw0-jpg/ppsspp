@@ -234,7 +234,7 @@ static const ImageMeta g_uiImageIDs[] = {
 	{"I_SKIN_CUSTOM_D", true},
 	{"I_SKIN_CUSTOM_E", true},
 	{"I_SKIN_CUSTOM_F", true},
-	{"I_SKIN_CUSTOM_GEAR", true},
+	{"I_SKIN_CUSTOM_GEAR", false},
 	{"I_SKIN_CUSTOM_ROTATE_LEFT", true},
 	{"I_SKIN_CUSTOM_ROTATE_RIGHT", true},
 	{"I_SKIN_CUSTOM_ARROW_LEFT", true},
