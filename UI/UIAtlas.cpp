@@ -411,6 +411,11 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				{"dpad", "I_DIR"}, {"dpad_line", "I_DIR_LINE"}, {"dpad_arrow", "I_ARROW"},
 				{"analog_base", "I_STICK_BG"}, {"analog_base_line", "I_STICK_BG_LINE"},
 				{"analog_stick", "I_STICK"}, {"analog_stick_line", "I_STICK_LINE"},
+				// These atlas entries are used by PPSSPP's configurable combo/custom buttons.
+				{"custom_1", "I_1"}, {"custom_2", "I_2"}, {"custom_3", "I_3"},
+				{"custom_4", "I_4"}, {"custom_5", "I_5"}, {"custom_6", "I_6"},
+				{"custom_a", "I_A"}, {"custom_b", "I_B"}, {"custom_c", "I_C"},
+				{"custom_d", "I_D"}, {"custom_e", "I_E"}, {"custom_f", "I_F"},
 			};
 			int replaced = 0;
 			for (const auto &mapping : skinImageMap) {
