@@ -64,7 +64,6 @@ val gitVersionCode =
 dependencies {
 	// 1.6.1 is the newest version we can use that won't complain about minSdk version,
 	// and also doesn't collide kotlin versions with com.gladed.androidgitversion.
-	// Will replace with a different plugin soon.
 	implementation("androidx.appcompat:appcompat:1.7.1")
 	implementation("androidx.documentfile:documentfile:1.1.0")
 	implementation("com.google.protobuf:protobuf-javalite:4.33.5")
@@ -191,11 +190,11 @@ android {
 	}
 	productFlavors {
 		create("normal") {
-			applicationId = "org.ppsspp.ppsspp"
+			// Distinct ID lets this custom-skins build coexist with the official PPSSPP app.
+			applicationId = "org.ppsspp.ppsspp.customskins"
 			dimension = "variant"
 			externalNativeBuild {
 				cmake {
-					// **FIXED**: Using simple "listOf"
 					arguments.addAll(listOf(
 						"-DANDROID=true",
 						"-DANDROID_PLATFORM=android-21",
@@ -207,7 +206,6 @@ android {
 			}
 			ndk {
 				abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
-				// debugSymbolLevel = "FULL"  // These don't actually help much in the Google Play crash report. We do still have symbols locally.
 			}
 		}
 		create("gold") {
@@ -227,13 +225,12 @@ android {
 			}
 			ndk {
 				abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
-				// debugSymbolLevel = "FULL"
 			}
 		}
 		create("legacy") {
 			applicationId = "org.ppsspp.ppsspplegacy"
 			dimension = "variant"
-			targetSdk = 29  // To avoid scoped storage, which is the point of the legacy APK
+			targetSdk = 29
 			externalNativeBuild {
 				cmake {
 					arguments.addAll(listOf(
@@ -248,13 +245,12 @@ android {
 			}
 			ndk {
 				abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
-				// debugSymbolLevel = "FULL"
 			}
 		}
 		create("vr") {
 			applicationId = "org.ppsspp.ppssppvr"
 			dimension = "variant"
-			targetSdk = 29  // To avoid scoped storage, which doesn't work properly on Oculus
+			targetSdk = 29
 			externalNativeBuild {
 				cmake {
 					arguments.addAll(listOf(
@@ -280,7 +276,6 @@ android {
 }
 androidComponents {
 	beforeVariants(selector().all()) { variantBuilder ->
-		// **FIXED**: Using simple "setOf"
 		val enabledVariants = setOf(
 			"normalDebug", "normalOptimized", "normalRelease",
 			"goldDebug", "goldRelease",
@@ -290,19 +285,3 @@ androidComponents {
 		variantBuilder.enable = variantBuilder.name in enabledVariants
 	}
 }
-
-/*
-afterEvaluate {
-	android.sourceSets.getByName("main").assets.srcDirs.forEach {
-		println(it)
-	}
-}*/
-
-// Use the below to get a lot of deprecation warnings.
-// Not really useful to fix most of them though, as the old paths are often needed to support
-// old Android versions.
-/*
-tasks.withType<JavaCompile> {
-	options.compilerArgs.addAll(listOf("-Xlint:deprecation"))
-}
-*/
