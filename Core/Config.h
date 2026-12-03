@@ -479,6 +479,7 @@ public:
 
 	// Control Style
 	int iTouchButtonStyle;
+	int iTouchButtonColorStyle;
 	int iTouchButtonOpacity;
 	int iTouchButtonHideSeconds;
 
