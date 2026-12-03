@@ -31,6 +31,14 @@
     "custom_c": "buttons/custom_c.png",
     "custom_d": "buttons/custom_d.png",
     "custom_e": "buttons/custom_e.png",
-    "custom_f": "buttons/custom_f.png"
+    "custom_f": "buttons/custom_f.png",
+    "custom_gear": "buttons/custom_gear.png",
+    "custom_rotate_left": "buttons/custom_rotate_left.png",
+    "custom_rotate_right": "buttons/custom_rotate_right.png",
+    "custom_arrow_left": "buttons/custom_arrow_left.png",
+    "custom_arrow_right": "buttons/custom_arrow_right.png",
+    "custom_arrow_up": "buttons/custom_arrow_up.png",
+    "custom_arrow_down": "buttons/custom_arrow_down.png",
+    "custom_more": "buttons/custom_more.png"
   }
 }
