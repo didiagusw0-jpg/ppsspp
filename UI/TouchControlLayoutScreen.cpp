@@ -117,7 +117,7 @@ public:
 		scale_ = theScale_*layoutAreaScale;
 		float opacity = GamepadGetOpacity();
 		uint32_t colorBg = colorAlpha(GetButtonColor(), opacity);
-		uint32_t color = colorAlpha(0xFFFFFF, opacity);
+		uint32_t color = colorAlpha(GamepadGetTouchIconColor(circleId_), opacity);
 
 		int centerX = bounds_.centerX();
 		int centerY = bounds_.centerY();
@@ -130,19 +130,19 @@ public:
 
 		if (crossVisible_) {
 			dc.Draw()->DrawImageRotated(roundId_, centerX, centerY + spacing, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(crossId_, centerX, centerY + spacing, scale_, 0, color, false);
+			dc.Draw()->DrawImageRotated(crossId_, centerX, centerY + spacing, scale_, 0, colorAlpha(GamepadGetTouchIconColor(crossId_), opacity), false);
 		}
 
 		if (triangleVisible_) {
 			float y = centerY - spacing;
 			y -= 2.8f * scale_;
 			dc.Draw()->DrawImageRotated(roundId_, centerX, centerY - spacing, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(triangleId_, centerX, y, scale_, 0, color, false);
+			dc.Draw()->DrawImageRotated(triangleId_, centerX, y, scale_, 0, colorAlpha(GamepadGetTouchIconColor(triangleId_), opacity), false);
 		}
 
 		if (squareVisible_) {
 			dc.Draw()->DrawImageRotated(roundId_, centerX - spacing, centerY, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(squareId_, centerX - spacing, centerY, scale_, 0, color, false);
+			dc.Draw()->DrawImageRotated(squareId_, centerX - spacing, centerY, scale_, 0, colorAlpha(GamepadGetTouchIconColor(squareId_), opacity), false);
 		}
 		scale_ = theScale_/layoutAreaScale;
 	};
