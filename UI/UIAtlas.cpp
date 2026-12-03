@@ -416,6 +416,10 @@ static bool GenerateUIAtlasImage(Atlas *atlas, float dpiScale, Image *dest, int 
 				{"custom_4", "I_4"}, {"custom_5", "I_5"}, {"custom_6", "I_6"},
 				{"custom_a", "I_A"}, {"custom_b", "I_B"}, {"custom_c", "I_C"},
 				{"custom_d", "I_D"}, {"custom_e", "I_E"}, {"custom_f", "I_F"},
+				{"custom_gear", "I_GEAR"}, {"custom_rotate_left", "I_ROTATE_LEFT"},
+				{"custom_rotate_right", "I_ROTATE_RIGHT"}, {"custom_arrow_left", "I_ARROW_LEFT"},
+				{"custom_arrow_right", "I_ARROW_RIGHT"}, {"custom_arrow_up", "I_ARROW_UP"},
+				{"custom_arrow_down", "I_ARROW_DOWN"}, {"custom_more", "I_THREE_DOTS"},
 			};
 			int replaced = 0;
 			for (const auto &mapping : skinImageMap) {
