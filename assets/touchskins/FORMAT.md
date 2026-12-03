@@ -20,12 +20,13 @@ MySkin.zip
     select.png
     l.png
     r.png
-    dpad_up.png
-    dpad_down.png
-    dpad_left.png
-    dpad_right.png
+    dpad.png
+    dpad_line.png
+    dpad_arrow.png
     analog_base.png
+    analog_base_line.png
     analog_stick.png
+    analog_stick_line.png
 ```
 
 ## Image rules
@@ -43,15 +44,26 @@ See `template/skin.json` for the current manifest schema example.
 The `id` must be unique and stable. `name` and `author` are display metadata.
 The `images` object maps logical control names to package-relative PNG paths.
 
+## Supported image keys
+
+- `triangle`, `circle`, `cross`, `square`: face-button symbols.
+- `start`, `select`, `l`, `r`: Start, Select, and shoulder-button symbols.
+- `dpad`: classic D-pad body; `dpad_line`: line-style D-pad body.
+- `dpad_arrow`: directional arrow overlay. PPSSPP rotates this one image for each direction.
+- `analog_base` / `analog_base_line`: classic / line-style analog background.
+- `analog_stick` / `analog_stick_line`: classic / line-style analog stick head.
+
+Use the variant matching the PPSSPP button style selected in settings. If only one variant is
+provided, the other style continues to use its built-in artwork.
+
 ## Per-game selection
 
-The selected skin is stored in PPSSPP's per-game configuration using the stable manifest `id`.
-Each game can therefore select a different touch skin. An empty selection uses the built-in artwork;
-when a game has no explicit selection, PPSSPP's normal global/default setting remains in effect.
+The selected skin ID is stored in PPSSPP's per-game configuration. Each game can therefore
+select a different touch skin. Choosing **Built-in** restores the built-in artwork for that game.
 
-## Import validation requirements
+## Import validation
 
-The importer must treat every ZIP entry and manifest field as untrusted input:
+The importer treats every ZIP entry and manifest field as untrusted input:
 
 - Require `skin.json` at the ZIP root; do not search arbitrary nested folders for it.
 - Accept only relative, forward-slash paths below the package root. Reject absolute paths, drive prefixes, backslashes, empty path segments, and any `..` segment.
@@ -62,11 +74,6 @@ The importer must treat every ZIP entry and manifest field as untrusted input:
 - Do not extract archive paths directly to the filesystem. Read validated entries into bounded memory buffers to avoid path traversal and ZIP-bomb extraction.
 - Keep the decoded source data available for renderer/device recreation, and release GPU textures when the device is lost.
 
-These limits are importer requirements, not a claim that the importer is already implemented.
-
-## Status
-
-This is a format specification only. A bounded ZIP/manifest/PNG validation reader has been added in `UI/TouchSkinPackage.h`.
-It reads referenced PNG bytes into memory and rejects unsafe archives. The Android
-import screen, persistent skin registry, GPU texture lifetime management, dynamic
-skin selector, and live renderer integration are not implemented yet. Do not install a ZIP based on this draft in PPSSPP until those features land.
+The current importer validates referenced PNG data in memory, stores the original validated ZIP under
+PPSSPP's system `touchskins` directory, and the UI atlas applies the selected images during atlas generation.
+The skin selector lists validated packages found in that directory.
