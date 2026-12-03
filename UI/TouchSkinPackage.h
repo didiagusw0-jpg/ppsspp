@@ -16,6 +16,8 @@
 
 #include "Common/Data/Format/JSONReader.h"
 #include "Common/Data/Format/PNGLoad.h"
+#include "Common/File/FileUtil.h"
+#include "Common/File/Path.h"
 #include "ext/libzip/zip.h"
 
 namespace TouchSkin {
@@ -88,7 +90,7 @@ inline bool ValidSkinId(const std::string &id) {
 	return id != "." && id != "..";
 }
 
-inline bool LoadPackageFromZip(const std::string &zipPath, Package *package, std::string *error) {
+inline bool LoadPackageFromData(const uint8_t *zipData, size_t zipSize, Package *package, std::string *error) {
 	auto fail = [&](const char *message) {
 		if (error)
 			*error = message;
@@ -99,10 +101,23 @@ inline bool LoadPackageFromZip(const std::string &zipPath, Package *package, std
 	if (!package)
 		return fail("Invalid package output.");
 
-	int zipError = 0;
-	zip_t *archive = zip_open(zipPath.c_str(), ZIP_RDONLY | ZIP_CHECKCONS, &zipError);
-	if (!archive)
+	if (!zipData || zipSize == 0 || zipSize > MAX_TOTAL_SIZE)
+		return fail("Skin ZIP is empty or exceeds the compressed package limit.");
+
+	zip_error_t zipError;
+	zip_error_init(&zipError);
+	zip_source_t *source = zip_source_buffer_create(zipData, (zip_uint64_t)zipSize, 0, &zipError);
+	if (!source) {
+		zip_error_fini(&zipError);
+		return fail("Cannot create an in-memory ZIP source.");
+	}
+	zip_t *archive = zip_open_from_source(source, ZIP_RDONLY | ZIP_CHECKCONS, &zipError);
+	if (!archive) {
+		zip_source_free(source);
+		zip_error_fini(&zipError);
 		return fail("Cannot open skin ZIP.");
+	}
+	zip_error_fini(&zipError);
 
 	Package parsed;
 	bool ok = false;
@@ -244,6 +259,28 @@ inline bool LoadPackageFromZip(const std::string &zipPath, Package *package, std
 	zip_discard(archive);
 	if (!ok && error && error->empty())
 		*error = "Skin package validation failed.";
+	return ok;
+}
+
+// Reads through PPSSPP's Path abstraction, including Android Content URIs,
+// then validates the archive from memory without extracting untrusted paths.
+inline bool LoadPackageFromZip(const Path &zipPath, Package *package, std::string *error) {
+	auto fail = [&](const char *message) {
+		if (error)
+			*error = message;
+		return false;
+	};
+	if (error)
+		error->clear();
+	uint64_t fileSize = File::GetFileSize(zipPath);
+	if (fileSize == 0 || fileSize > MAX_TOTAL_SIZE)
+		return fail("Skin ZIP is empty or exceeds the compressed package limit.");
+	size_t dataSize = 0;
+	uint8_t *data = File::ReadLocalFile(zipPath, &dataSize);
+	if (!data)
+		return fail("Cannot read the selected skin ZIP.");
+	bool ok = dataSize == fileSize && LoadPackageFromData(data, dataSize, package, error);
+	delete[] data;
 	return ok;
 }
 
