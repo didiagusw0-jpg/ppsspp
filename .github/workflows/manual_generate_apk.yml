@@ -4,6 +4,7 @@ on:
     branches:
       - feature/custom-touch-skins-1.20.4
       - feature/native-touch-skin-mapping-v1
+      - feature/dissidia-012-dedicated
     paths:
       - 'Core/**'
       - 'UI/**'
