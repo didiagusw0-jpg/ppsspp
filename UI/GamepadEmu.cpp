@@ -357,16 +357,16 @@ bool PSPButton::IsDownVisually() const {
 	return (__CtrlPeekButtonsVisual() & pspButtonBit_) != 0;
 }
 
-PSPDpad::PSPDpad(ImageID arrowIndex, std::string_view key, ImageID arrowDownIndex, ImageID overlayIndex, float scale, float spacing, UI::LayoutParams *layoutParams)
-	: GamepadComponent(key, layoutParams), arrowIndex_(arrowIndex), arrowDownIndex_(arrowDownIndex), overlayIndex_(overlayIndex),
+PSPDpad::PSPDpad(ImageID baseIndex, ImageID arrowIndex, std::string_view key, ImageID overlayIndex, float scale, float spacing, UI::LayoutParams *layoutParams)
+	: GamepadComponent(key, layoutParams), baseIndex_(baseIndex), arrowIndex_(arrowIndex), overlayIndex_(overlayIndex),
 		scale_(scale), spacing_(spacing), dragPointerId_(-1), down_(0) {
 }
 
 void PSPDpad::GetContentDimensions(const UIContext &dc, float &w, float &h) const {
-	const AtlasImage *image = dc.Draw()->GetAtlas()->getImage(arrowIndex_);
+	const AtlasImage *image = dc.Draw()->GetAtlas()->getImage(baseIndex_);
 	if (image) {
-		w = 2.0f * D_pad_Radius * spacing_ + image->w * scale_;
-		h = w;
+		w = image->w * scale_;
+		h = image->h * scale_;
 	} else {
 		w = 0.0f;
 		h = 0.0f;
@@ -474,7 +474,11 @@ void PSPDpad::Draw(UIContext &dc) {
 	float opacity = g_gamepadOpacity;
 	if (opacity <= 0.0f)
 		return;
-	// from control mapper.cpp
+
+	// Keep the D-pad as one connected visual and one touch component.
+	uint32_t baseColor = colorAlpha(GetButtonColor(), opacity);
+	dc.Draw()->DrawImage(baseIndex_, bounds_.centerX(), bounds_.centerY(), scale_, baseColor, ALIGN_CENTER);
+
 	int rotations = 0;
 	if (g_Config.displayLayoutLandscape.bRotateControlsWithScreen) {
 		switch (g_Config.displayLayoutLandscape.iInternalScreenRotation) {
@@ -486,38 +490,30 @@ void PSPDpad::Draw(UIContext &dc) {
 	static const float xoff[4] = {1, 0, -1, 0};
 	static const float yoff[4] = {0, 1, 0, -1};
 	static const int dir[4] = {CTRL_RIGHT, CTRL_DOWN, CTRL_LEFT, CTRL_UP};
-	// shitfs right by amount of rotations (accounts for overflow)
 	int rotatedDir[4];
-	for (int i = 0; i < 4; i ++) {
-		rotatedDir[i] = dir[(i+rotations)%4];
-	}
+	for (int i = 0; i < 4; i++)
+		rotatedDir[i] = dir[(i + rotations) % 4];
+
 	int buttons = __CtrlPeekButtons();
 	float r = D_pad_Radius * spacing_;
 	for (int i = 0; i < 4; i++) {
 		bool isDown = (buttons & rotatedDir[i]) != 0;
 		float x = bounds_.centerX() + xoff[i] * r;
 		float y = bounds_.centerY() + yoff[i] * r;
-		float x2 = bounds_.centerX() + xoff[i] * (r + 10.f * scale_);
-		float y2 = bounds_.centerY() + yoff[i] * (r + 10.f * scale_);
-		float angle = i * (M_PI / 2.0f);
+		float angle = i * (M_PI / 2.0f) + PI;
 		float imgScale = isDown ? scale_ * TOUCH_SCALE_FACTOR : scale_;
 		float imgOpacity = opacity;
-
 		if (isDown && g_Config.iTouchButtonStyle == 2) {
 			imgScale = scale_;
 			imgOpacity *= 1.35f;
-
-			uint32_t downBg = colorAlpha(0x00FFFFFF, imgOpacity * 0.5f);
-			if (arrowIndex_ != arrowDownIndex_)
-				dc.Draw()->DrawImageRotated(arrowDownIndex_, x, y, imgScale, angle + PI, downBg, false);
 		}
-
-		uint32_t colorBg = colorAlpha(GetButtonColor(), imgOpacity);
-		uint32_t color = colorAlpha(0xFFFFFF, imgOpacity);
-
-		dc.Draw()->DrawImageRotated(arrowIndex_, x, y, imgScale, angle + PI, colorBg, false);
-		if (overlayIndex_.isValid())
-			dc.Draw()->DrawImageRotated(overlayIndex_, x2, y2, imgScale, angle + PI, color);
+		uint32_t arrowColor = colorAlpha(0xFFFFFF, imgOpacity);
+		dc.Draw()->DrawImageRotated(arrowIndex_, x, y, imgScale, angle, arrowColor, false);
+		if (overlayIndex_.isValid()) {
+			float x2 = bounds_.centerX() + xoff[i] * (r + 10.0f * scale_);
+			float y2 = bounds_.centerY() + yoff[i] * (r + 10.0f * scale_);
+			dc.Draw()->DrawImageRotated(overlayIndex_, x2, y2, imgScale, angle, arrowColor, false);
+		}
 	}
 }
 
@@ -1136,12 +1132,11 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 		rTrigger->FlipImageH(true);
 
 	if (config.touchDpad.show) {
-		const ImageID dirImage = g_Config.iTouchButtonStyle
+		const ImageID dirBaseImage = g_Config.iTouchButtonStyle
 			? TouchSkinImageOrDefault("I_SKIN_DIR_LINE", ImageID("I_DIR_LINE"))
 			: TouchSkinImageOrDefault("I_SKIN_DIR", ImageID("I_DIR"));
-		const ImageID dirDownImage = TouchSkinImageOrDefault("I_SKIN_DIR", ImageID("I_DIR"));
 		const ImageID dirArrowImage = TouchSkinImageOrDefault("I_SKIN_ARROW", ImageID("I_ARROW"));
-		Add(new PSPDpad(dirImage, "D-pad", dirDownImage, dirArrowImage, config.touchDpad.scale, config.fDpadSpacing, buttonLayoutParams(config.touchDpad)));
+		Add(new PSPDpad(dirBaseImage, dirArrowImage, "D-pad", ImageID::invalid(), config.touchDpad.scale, config.fDpadSpacing, buttonLayoutParams(config.touchDpad)));
 	}
 
 	if (config.touchAnalogStick.show)
