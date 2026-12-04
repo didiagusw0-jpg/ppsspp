@@ -69,3 +69,24 @@ Do not package four complete directional pads or four separate arrow buttons. Su
 ## Pause/menu behavior
 
 The pause screen forces the in-game touch overlay opacity to zero while the pause/menu UI is active, then refreshes touch activity and restores normal opacity when returning to gameplay. The skin-only atlas IDs are not used by pause-menu UI elements or loading animations.
+
+## Verified geometry from the runtime implementation
+
+The following values and formulas were checked against `UI/GamepadEmu.cpp` and `UI/GamepadEmu.h` on the dedicated branch. They are runtime geometry rules, not suggested PNG export dimensions.
+
+- **Ordinary PSP buttons (face, Start/Select, L/R):** `MultiTouchButton::GetContentDimensions()` reads the selected background atlas image (`bgImg_`) and sets component width/height to `AtlasImage::w/h * scale_`. The foreground icon does not define the component bounds. Thus Circle/Cross/Triangle/Square use the native round background bounds; Start/Select use the native rectangular background bounds; L/R use the native shoulder background bounds.
+- **Face-button cluster:** the center is a shared configured position. The four button centers are offset by `config.fActionButtonSpacing * baseActionButtonSpacing`; `baseActionButtonSpacing = 60`. Circle is right, Cross down, Triangle up, Square left. This spacing is separate from each foreground PNG's pixel dimensions.
+- **D-pad:** `D_pad_Radius = 50`. Component width and height are `2 * D_pad_Radius * spacing_ + arrowAtlasImage.w * scale_`. It remains one touch component. Four base arrows are drawn at radius offsets and rotated by 90 degrees; the optional directional overlay is drawn farther out by `10 * scale_`. Do not export four independent directional controls.
+- **Analog:** `PSPStick::GetContentDimensions()` measures the native background atlas image and uses the configured scale. The movable stick head is drawn separately within that native component. The replacement must retain the background and head's original aspect ratios and transparent canvas.
+- **Touch hitboxes:** ordinary `MultiTouchButton` hit testing uses its component bounds; skin artwork does not enlarge the hitbox. D-pad uses its own component bounds and directional calculation. Never use transparent padding or oversized visible artwork to imply a larger touch target.
+- **Skin replacement:** `UIAtlas.cpp` first copies each native image into a skin-only atlas entry with the same width, height, and scale. `ReplaceImageKeepingNativeSize()` applies the PNG while retaining native atlas dimensions. Native atlas IDs are not overwritten. This is the protection against a skin changing layout or unrelated PPSSPP UI.
+
+### Artwork acceptance rules for the Dissidia skin
+
+1. Export each logical icon on a transparent RGBA canvas matching the **native atlas entry's aspect ratio**; preserve its visual center and optical margins. Do not assume all icons are square.
+2. Keep all visible strokes and fills inside the native visible-art bounds. Do not draw a new outer button plate for face/shoulder controls because PPSSPP supplies the native background plate separately.
+3. For D-pad, provide one base image and one arrow overlay only. For analog, provide separate base and stick-head images.
+4. Do not infer export pixel size from a phone screenshot or from the 256x256 recommendation in `FORMAT.md`; the importer aspect-fits into the native atlas canvas and the runtime scales that atlas image.
+5. Before approving a skin, compare each generated PNG against its corresponding native atlas image at the same display size and test for clipping, distortion, misplaced center, doubled backgrounds, and foreground/background overlap.
+6. Keep global opacity global. The skin changes artwork only; it must not alter configured scale, position, spacing, component bounds, or hit testing.
+
