@@ -36,17 +36,29 @@ These are PSP input labels and intended gameplay roles to use when composing the
 
 Keep the four PlayStation face symbols intact (Triangle, Circle, Cross, Square). Do not relabel them as A/B/X/Y.
 
-## Combo and modifier handling
+## Configurable combo touch buttons — required feature
 
-Dissidia 012 has context-sensitive actions and character-specific follow-ups. The layout must preserve simultaneous touch input (for example, a shoulder button plus a face button). Do not implement a macro or remap a combo to a new virtual button until its exact default control binding is verified against the game's control settings/manual and tested in a live match.
+Provide separate on-screen virtual buttons for verified multi-input combinations. Each combo button must send the corresponding PSP inputs simultaneously while it is pressed; it must not behave as a timed macro or a sequence of taps.
 
-Candidate modifier combinations to verify in-game before finalizing the skin:
-- L + Circle / L + Square: Assist actions.
-- R + Square: EX-related action.
-- R + Cross / R + Triangle: defensive movement / dash actions.
-- Character-specific follow-ups and Chase prompts: preserve direct access to the face buttons and Cross.
+Each combo button must have independent editor settings:
+- Position: freely drag it anywhere on the landscape screen.
+- Size: independently increase or decrease its hitbox and artwork size.
+- Opacity: independently adjust transparency, including a fully visible and a low-opacity setting.
+- Visibility: allow the user to show or hide that combo button.
+- Persistence: save its position, size, opacity, and visibility in the profile/config so the layout remains after app restart.
+- Reset: provide a way to restore the default position and appearance for that button.
+- Multi-touch: holding a combo button while using the analog stick or another button must register all intended inputs without cancelling one another.
 
-The above list is a verification checklist, not a claim that every combination is universal across control presets or gameplay states.
+The combo editor should be part of the same touch-control editor as the ordinary PSP buttons, but combo controls must remain individually selectable and adjustable. Do not force all combo buttons into one fixed cluster or apply one shared opacity/scale to every combo.
+
+Initial combo slots to investigate (not yet confirmed as universal game bindings):
+- L + Circle
+- L + Square
+- R + Square
+- R + Cross
+- R + Triangle
+
+Important verification rule: these are candidate slots only. Confirm each exact action against the user's in-game control preset/manual and live gameplay before enabling it by default. If a combo is not a valid default binding, leave that slot unassigned or let the user map it; do not silently invent an action. Character-specific and context-sensitive follow-ups must not be represented as universal combos.
 
 ## Proposed first-pass touch layout
 
@@ -58,7 +70,7 @@ Landscape:
 - D-pad: retain as a smaller secondary camera control unless in-game testing shows it is needed frequently.
 - Start and Select: small, separated from combat controls.
 - Pause: visible but not overlapping the face-button cluster.
-- Avoid extra custom buttons initially. Add them only if testing proves a repeated action needs a dedicated control.
+- Place combo buttons near their related controls initially, but keep their positions independent and freely movable in the editor.
 
 ## Build and safety rules
 
@@ -73,7 +85,10 @@ Landscape:
 
 - App launches on Android and reaches gameplay.
 - Face buttons, L/R, analog, D-pad, Start, Select, and Pause respond independently.
-- Multi-touch modifier combinations register simultaneously.
+- Every enabled combo button sends the correct simultaneous PSP inputs.
+- Each combo button can be moved, resized, and have its opacity changed independently.
+- Combo settings persist after app restart and can be reset individually.
+- Combo multi-touch works alongside analog movement and other buttons.
 - Skin images preserve aspect ratio and are not clipped or stretched.
 - Missing skin assets fall back to native artwork.
 - Save/load, cheats, texture import, and control editor remain usable.
