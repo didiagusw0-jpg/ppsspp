@@ -126,3 +126,27 @@ All six use the existing Custom Button Mapping screen and existing independent c
 - Skin images preserve aspect ratio and fall back to native artwork when absent.
 - Save/load, cheats, texture import, and control editor remain usable.
 - Test at least one ground battle and one aerial/Chase sequence.
+
+## Runtime integration blockers found during source audit
+
+The current source audit found two important mismatches between the concept package and runtime behavior. Do not treat the existing preview ZIP as a ready-to-install final skin.
+
+### D-pad rendering
+
+- `PSPDpad::Draw()` currently draws `arrowIndex_` four times at the four cardinal offsets, rotating it by 90 degrees.
+- `GetContentDimensions()` uses `arrowIndex_` dimensions for the single D-pad touch component.
+- The current touch-skin mapping routes manifest key `dpad` to `I_SKIN_DIR`, which is used as `arrowIndex_`; therefore mapping a complete cross-shaped D-pad image there would reproduce four complete D-pad images.
+- Required code change: introduce a distinct D-pad base image ID and manifest key, draw that base exactly once centered in the component, and retain a single directional-arrow glyph for the four rotated positions. The component and hitbox remain one PSPDpad instance. Geometry must be based on the native component canvas, not four independent controls.
+- Validate the four rendered directions after rotation and screen-orientation handling before accepting the artwork.
+
+### Rectangular combo controls
+
+- The six `custom_1` through `custom_6` manifest images map to custom-button foreground icon images, not the button's background shape.
+- The current `CustomButton` uses the configured `customKeyShapes[cfg.shape]` background and its native geometry. A wide rectangular foreground image alone does not guarantee a rectangular hitbox or background.
+- Required code/configuration change: provide a dedicated rounded-rectangle custom shape (background and line variants) and select it for the six combo controls, or add a validated custom shape option. Preserve the existing independent custom-button editor and key-mask behavior.
+- Text fitting must be checked at the actual shape bounds and supported resize range. No label may overflow the inner face.
+
+### Preview ZIP status
+
+The previously generated `TU_PPSSPP_Dissidia_Crystal_Preview.zip` is a visual/mapping preview only. It must not be described as a final skin until the D-pad base/arrow separation and true rectangular combo shape are implemented and runtime-tested.
+
