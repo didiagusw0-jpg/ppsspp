@@ -45,7 +45,7 @@ void TiltAnalogSettingsScreen::CreateCalibrationView(UI::ViewGroup *parent, UI::
 		switch (g_Config.iTiltInputType) {
 		case TILT_DPAD:
 		{
-			parent->Add(new PSPDpad(ImageID("I_DIR_LINE"), "D-pad", ImageID("I_DIR_LINE"), ImageID("I_ARROW"), 1.5f, 1.3f, new AnchorLayoutParams(NONE, NONE, NONE, NONE, Centering::Both)));
+			parent->Add(new PSPDpad(ImageID("I_DIR_LINE"), ImageID("I_ARROW"), "D-pad", ImageID::invalid(), 1.5f, 1.3f, new AnchorLayoutParams(NONE, NONE, NONE, NONE, Centering::Both)));
 			break;
 		}
 		case TILT_ACTION_BUTTON:
