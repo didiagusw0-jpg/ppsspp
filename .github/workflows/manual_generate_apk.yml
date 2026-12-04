@@ -10,6 +10,7 @@ on:
       - 'UI/**'
       - 'assets/touchskins/**'
       - '.github/workflows/manual_generate_apk.yml'
+      - 'docs/DISSIDIA_012_DEDICATED_PROFILE.md'
       - 'android/**'
   workflow_dispatch:
     inputs:
