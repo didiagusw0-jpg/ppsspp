@@ -52,6 +52,25 @@ This document records the native control composition on the `feature/custom-touc
 
 Custom-button artwork is copied into separate `I_SKIN_*` atlas entries and changes the visual icon only. Shape, control mapping, toggle/repeat behavior, angle/flip behavior, configured position, scale, and touch hitbox remain controlled by PPSSPP configuration.
 
+## Directional arrow orientation — strict validation rule
+
+The directional overlay is a **single arrow glyph asset** that PPSSPP rotates for each direction. The source artwork must point in its documented source direction, and the runtime rotation must produce the matching direction. Never substitute a left-pointing arrow for right, or otherwise mirror/swap directional artwork.
+
+| Runtime direction | Required visible arrow direction |
+|---|---|
+| Up | ↑ |
+| Right | → |
+| Down | ↓ |
+| Left | ← |
+
+Before accepting the directional overlay, verify all four rendered orientations in a four-way preview:
+- Top must point upward.
+- Right must point rightward.
+- Bottom must point downward.
+- Left must point leftward.
+
+Do not rely on visual intuition about rotation order. Confirm the exact rotation order/sign used by the current PSPDpad draw implementation and test the rendered result. If the runtime rotation sequence does not match the preview table, correct the source arrow orientation or mapping—not the labels. Reject any asset set where an arrow points in the opposite direction, is mirrored, or is duplicated in the wrong quadrant.
+
 ## D-pad geometry and input — strict artwork rule
 
 The D-pad is **one unified cross-shaped control** and one `PSPDpad` touch component. The visible base artwork must show all four directions (up, down, left, right) physically joined through one central hub. It must read as one connected D-pad, not four detached buttons.
