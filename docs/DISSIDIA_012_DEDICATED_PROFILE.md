@@ -31,34 +31,42 @@ Therefore, independent combo-button movement and sizing, simultaneous input, per
 4. Build the dedicated branch and test the existing custom-button mapping/editor on Android.
 5. Only add runtime code if testing identifies a concrete gap.
 
-## Control reference for layout design
+## Verified Dissidia 012 Action-style battle controls
 
-Confirm in-game before finalizing layout:
+Cross-checked against the Dissidia 012 starter guide and the USA PSP manual:
 
-| PSP input | Intended Dissidia 012 role |
+| PSP input | Battle function |
 |---|---|
-| Left analog | Character movement |
-| D-pad | Camera direction / adjustment |
+| Left analog | Move character |
+| D-pad | Camera direction |
 | Circle | Bravery attack |
 | Square | HP attack |
 | Cross | Jump / Chase confirmation |
-| Triangle | Quickmove |
-| L | Lock-on |
-| R | Guard |
+| Triangle | Quickmove / interact with wall or rail prompts |
+| L | Lock / unlock target |
+| R | Block |
+| L + Circle | Assist Bravery attack / context-sensitive Assist Change |
+| L + Square | Assist HP attack / context-sensitive Assist Change |
+| R + Circle | Manual Summon (when available) |
+| R + Cross | Dodge |
+| R + Square | EX Mode / EX Revenge, depending on combat state |
+| R + Triangle | Dash |
 | Start | Pause |
-| Select | Camera reset / secondary function |
+| Select | Reset camera position |
 
-Keep the PlayStation face symbols intact (Triangle, Circle, Cross, Square).
+These combinations are Action-style battle controls. RPG Mode has a different control scheme; the dedicated touch preset is intended for Action-style unless the user requests otherwise.
 
-## Candidate combo slots — not yet approved as defaults
+## Initial combo-button preset
 
-- L + Circle
-- L + Square
-- R + Square
-- R + Cross
-- R + Triangle
+Use the following six confirmed combo slots, subject to checking the user's actual game control settings:
+1. L + Circle — Assist Bravery
+2. L + Square — Assist HP
+3. R + Circle — Manual Summon
+4. R + Cross — Dodge
+5. R + Square — EX Mode / EX Revenge
+6. R + Triangle — Dash
 
-These must be checked against the actual control preset and gameplay before being preconfigured. Leave uncertain actions unmapped.
+All six use the existing Custom Button Mapping screen and existing independent custom-button layout positions/sizes. No per-button opacity is added; all touch controls retain global opacity and fade.
 
 ## Proposed landscape layout
 
