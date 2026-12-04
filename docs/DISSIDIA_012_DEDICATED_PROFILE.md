@@ -142,8 +142,8 @@ The current source audit found two important mismatches between the concept pack
 ### Rectangular combo controls
 
 - The six `custom_1` through `custom_6` manifest images map to custom-button foreground icon images, not the button's background shape.
-- The current `CustomButton` uses the configured `customKeyShapes[cfg.shape]` background and its native geometry. A wide rectangular foreground image alone does not guarantee a rectangular hitbox or background.
-- Required code/configuration change: provide a dedicated rounded-rectangle custom shape (background and line variants) and select it for the six combo controls, or add a validated custom shape option. Preserve the existing independent custom-button editor and key-mask behavior.
+- The current `CustomButton` uses the configured `customKeyShapes[cfg.shape]` background and its native geometry.
+- The source already provides a rounded-rectangle shape at `customKeyShapes[1]`, backed by `I_RECT` and `I_RECT_LINE`. Therefore a new shape implementation is not inherently required: the six Dissidia combo slots must be configured to use shape index 1, while their artwork supplies the foreground face/label. Confirm the selected shape and bounds in the actual Android runtime before accepting the skin.
 - Text fitting must be checked at the actual shape bounds and supported resize range. No label may overflow the inner face.
 
 ### Preview ZIP status
