@@ -1,6 +1,6 @@
 # Dissidia 012 Final Fantasy — Dedicated Android PPSSPP Profile
 
-Status: existing custom-button engine and layout editor audited. Dedicated runtime preset and APK validation remain pending.
+Status: existing custom-button engine and layout editor audited. Approved combo artwork direction is now specified; final atlas-sized artwork integration, runtime preset, and APK validation remain pending.
 
 ## Target
 
@@ -10,6 +10,30 @@ Status: existing custom-button engine and layout editor audited. Dedicated runti
 - Dedicated branch: `feature/dissidia-012-dedicated`
 - Orientation: landscape.
 - Product goal: PPSSPP-derived Android app focused on this title, with game-specific touch artwork and layout. Preserve core emulator features.
+
+## Approved visual direction
+
+Use the user-approved blue-violet crystal / polished silver Dissidia-inspired design shown in the icon concept sheet. The combo controls must use **wide rounded-rectangle custom-button artwork**, not circular buttons.
+
+Each combo control must:
+- Have a metallic silver frame, deep blue-violet crystal face, and restrained luminous accents matching the approved concept.
+- Show a small `KOMBO` header and the action name prominently inside the button.
+- Include a relevant simple action symbol where it fits.
+- Keep every glyph and symbol completely inside the button's visible inner face, with safe padding on all sides.
+- Use a font size that scales down for longer labels; never clip, overflow, or wrap outside the face.
+- Be exported as transparent RGBA artwork, preserving the actual native atlas aspect ratio and dimensions when integrated.
+- Avoid printing the underlying PSP key notation (such as `L + Circle` or `R + Square`) on the visible artwork. Those mappings remain configuration data, not user-facing labels.
+- Remain separate custom controls, individually movable and resizable in PPSSPP's existing layout editor.
+
+The approved six visible labels are:
+1. `KOMBO` / `ASSIST BRAVERY`
+2. `KOMBO` / `ASSIST HP`
+3. `KOMBO` / `EX MODE`
+4. `KOMBO` / `DASH`
+5. `KOMBO` / `DODGE`
+6. `KOMBO` / `SUMMON`
+
+The generated concept sheet is a visual reference only. Its illustrative dimensions are not authoritative asset dimensions. Before exporting final images, inspect the exact native atlas entries and preserve their dimensions/aspect ratios. Do not infer hitbox dimensions from the concept sheet.
 
 ## Verified existing functionality
 
@@ -26,10 +50,11 @@ Therefore, independent combo-button movement and sizing, simultaneous input, per
 ## Dedicated Dissidia work still required
 
 1. Confirm the user's game ID and in-game control preset.
-2. Decide which custom-button slots should be preconfigured for Dissidia. Do not assume candidate combinations are universal.
-3. Set up Dissidia-themed artwork and an initial landscape layout using existing controls.
-4. Build the dedicated branch and test the existing custom-button mapping/editor on Android.
-5. Only add runtime code if testing identifies a concrete gap.
+2. Confirm which custom-button slots should be preconfigured for Dissidia. Do not assume candidate combinations are universal.
+3. Create final individual rectangular combo artwork using exact native atlas dimensions and integrate the skin mappings.
+4. Set up the remaining Dissidia-themed artwork and an initial landscape layout using existing controls.
+5. Build the dedicated branch and test the existing custom-button mapping/editor on Android.
+6. Only add runtime code if testing identifies a concrete gap.
 
 ## Verified Dissidia 012 Action-style battle controls
 
@@ -58,13 +83,13 @@ These combinations are Action-style battle controls. RPG Mode has a different co
 
 ## Initial combo-button preset
 
-Use the following six confirmed combo slots, subject to checking the user's actual game control settings:
+Use the following six confirmed combo slots, subject to checking the user's actual game control settings. The visible label is the action name above, never the PSP key notation:
 1. L + Circle — Assist Bravery
 2. L + Square — Assist HP
-3. R + Circle — Manual Summon
-4. R + Cross — Dodge
-5. R + Square — EX Mode / EX Revenge
-6. R + Triangle — Dash
+3. R + Square — EX Mode / EX Revenge
+4. R + Triangle — Dash
+5. R + Cross — Dodge
+6. R + Circle — Manual Summon
 
 All six use the existing Custom Button Mapping screen and existing independent custom-button layout positions/sizes. No per-button opacity is added; all touch controls retain global opacity and fade.
 
@@ -77,7 +102,7 @@ All six use the existing Custom Button Mapping screen and existing independent c
 - D-pad smaller as a secondary camera control, subject to gameplay test.
 - Start and Select small and separated from combat controls.
 - Pause visible but outside the combat cluster.
-- Place custom combo buttons near related controls initially; each remains independently movable and resizable.
+- Place rectangular custom combo buttons near related controls initially; each remains independently movable and resizable.
 
 ## Build and safety rules
 
@@ -86,6 +111,7 @@ All six use the existing Custom Button Mapping screen and existing independent c
 3. Do not bundle a copyrighted game ISO into the APK.
 4. Do not claim APK-size or FPS improvements without measurement.
 5. Keep the regular PPSSPP engine and emulation compatibility intact.
+6. Artwork must not change the custom-button hitbox or runtime geometry. Use the existing custom-button geometry/editor; artwork only supplies the visual skin.
 
 ## Acceptance tests
 
@@ -96,6 +122,7 @@ All six use the existing Custom Button Mapping screen and existing independent c
 - Position, size, and visibility persist after app restart and can be reset.
 - All touch controls follow the same global opacity and auto-hide/fade.
 - Combo multi-touch works alongside analog movement and other buttons.
+- Every combo label and icon stays fully inside the rectangular face at default and user-resized scales.
 - Skin images preserve aspect ratio and fall back to native artwork when absent.
 - Save/load, cheats, texture import, and control editor remain usable.
 - Test at least one ground battle and one aerial/Chase sequence.
