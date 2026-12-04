@@ -117,7 +117,7 @@ private:
 
 class PSPDpad : public GamepadComponent {
 public:
-	PSPDpad(ImageID arrowIndex, std::string_view key, ImageID arrowDownIndex, ImageID overlayIndex, float scale, float spacing, UI::LayoutParams *layoutParams);
+	PSPDpad(ImageID baseIndex, ImageID arrowIndex, std::string_view key, ImageID overlayIndex, float scale, float spacing, UI::LayoutParams *layoutParams);
 
 	bool Touch(const TouchInput &input) override;
 	void Draw(UIContext &dc) override;
@@ -126,8 +126,8 @@ public:
 
 private:
 	void ProcessTouch(float x, float y, bool down, bool ignorePress);
+	ImageID baseIndex_;
 	ImageID arrowIndex_;
-	ImageID arrowDownIndex_;
 	ImageID overlayIndex_;
 
 	float scale_;
