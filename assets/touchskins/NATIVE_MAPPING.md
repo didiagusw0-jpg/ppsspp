@@ -52,11 +52,13 @@ This document records the native control composition on the `feature/custom-touc
 
 Custom-button artwork is copied into separate `I_SKIN_*` atlas entries and changes the visual icon only. Shape, control mapping, toggle/repeat behavior, angle/flip behavior, configured position, scale, and touch hitbox remain controlled by PPSSPP configuration.
 
-## D-pad geometry and input
+## D-pad geometry and input — strict artwork rule
 
-The D-pad is not four separate touch buttons. `CreatePadLayout()` adds one `PSPDpad` instance. Its draw method renders the same arrow image at four offsets around the center, rotating it by 90 degrees for each direction. Its touch method calculates the direction from the pointer's offset relative to the component center and applies the configured four-way/eight-way behavior.
+The D-pad is **one unified cross-shaped control** and one `PSPDpad` touch component. The visible base artwork must show all four directions (up, down, left, right) physically joined through one central hub. It must read as one connected D-pad, not four detached buttons.
 
-Do not package four complete directional pads or four separate arrow buttons. Supply one D-pad base and one directional arrow.
+`CreatePadLayout()` adds one `PSPDpad` instance. Its draw method renders directional arrow artwork at four offsets around the center, rotating it by 90 degrees for each direction. Its touch method calculates direction from the pointer offset relative to the single component center and applies the configured four-way/eight-way behavior.
+
+**Never** make four full D-pad drawings, never place a complete D-pad image inside each directional segment, and never let one direction show a miniature/full D-pad. Never create four independently touchable D-pad controls. The one unified cross-shaped base is drawn once; any repeated directional-arrow overlay must be only a small single-direction arrow glyph, not a D-pad or a four-way cross. Keep the four arrow glyphs visually subordinate to the single connected base so they cannot be mistaken for four separate D-pads.
 
 ## Source references
 
