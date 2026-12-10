@@ -81,3 +81,12 @@ The user approved extending the Tekken visual identity beyond the four face butt
 3. Validasi launcher terhadap ISO/CSO yang dipilih dan alur grant URI pada perangkat Android 16.
 4. Audit ikon aplikasi, packaging normal ARM64, dan konfigurasi build.
 5. Jalankan build debug ARM64, perbaiki error kompilasi, lalu checkpoint pre-build/test kepada pengguna sebelum menyerahkan APK.
+
+
+## Audit dan perbaikan akses dokumen (10 Desember 2026)
+
+- `PpssppActivity.onNewIntent()` memang menangani Intent baru ketika instance emulator sudah hidup, termasuk `ContentUri.queueShortcutUri()` dan pesan `shortcutParam` ke native core. Ini mengurangi risiko peluncuran ulang dari launcher, tetapi tetap harus diuji pada Android 16.
+- Ditemukan satu masalah pada fallback SAF: launcher sebelumnya menyimpan URI walaupun provider menolak persistent read permission. URI sementara itu berpotensi gagal pada peluncuran berikutnya.
+- Perbaikan diterapkan pada `Tekken6LauncherActivity.java`: URI hanya disimpan untuk peluncuran berikutnya jika `takePersistableUriPermission()` berhasil. Jika provider hanya memberi akses sementara, URI tetap diteruskan untuk sesi saat ini tetapi tidak disimpan sebagai pilihan permanen.
+- Commit perbaikan: `7ee4ec7210db058a84a67bcd05e1c0c181293c6d`.
+- Belum dikompilasi atau diuji pada perangkat. Kegagalan persistent permission, grant sementara, dan pemanggilan ulang saat emulator hidup tetap memerlukan pengujian nyata.
