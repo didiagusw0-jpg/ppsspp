@@ -39,7 +39,7 @@
 static float layoutAreaScale = 1.0f;
 
 static u32 GetButtonColor() {
-	return g_Config.iTouchButtonStyle != 0 ? 0xFFFFFF : 0xc0b080;
+	return 0x24242B;  // Tekken 6 Edition: dark graphite button base.
 }
 
 class DragDropButton : public MultiTouchButton {
