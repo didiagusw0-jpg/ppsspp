@@ -277,6 +277,21 @@ private:
 	float &spacing_;
 };
 
+class PSPShoulderDragDrop : public DragDropButton {
+public:
+	PSPShoulderDragDrop(ConfigTouchPos &pos, const char *key, ImageID bgImg, ImageID img, const Bounds &screenBounds)
+		: DragDropButton(pos, key, bgImg, img, screenBounds) {
+	}
+
+	void Draw(UIContext &dc) override {
+		scale_ = theScale_ * layoutAreaScale;
+		float opacity = GamepadGetOpacity();
+		MultiTouchButton::Draw(dc);
+		dc.Draw()->DrawImageRotated(ImageID("I_T6_SHOULDER_ACCENT"), bounds_.centerX(), bounds_.centerY(), scale_, 0.0f, colorAlpha(0xD7193F, opacity));
+		scale_ = theScale_ / layoutAreaScale;
+	}
+};
+
 class PSPStickDragDrop : public DragDropButton {
 public:
 	PSPStickDragDrop(ConfigTouchPos &pos, const char *key, ImageID bgImg, ImageID img, const Bounds &screenBounds, float &spacing)
@@ -510,9 +525,12 @@ void ControlLayoutView::CreateViews() {
 	addDragDropButton(touch.touchHomeKey, "Home button", rectImage, ImageID("I_HOME"));
 
 	addDragDropButton(touch.touchFastForwardKey, "Fast-forward button", rectImage, ImageID("I_FAST_FORWARD_LINE"));
-	addDragDropButton(touch.touchLKey, "Left shoulder button", shoulderImage, ImageID("I_L"));
-	if (auto *rbutton = addDragDropButton(touch.touchRKey, "Right shoulder button", shoulderImage, ImageID("I_R"))) {
+	if (touch.touchLKey.show)
+		controls_.push_back(new PSPShoulderDragDrop(touch.touchLKey, "Left shoulder button", shoulderImage, ImageID("I_L"), bounds));
+	if (touch.touchRKey.show) {
+		auto *rbutton = new PSPShoulderDragDrop(touch.touchRKey, "Right shoulder button", shoulderImage, ImageID("I_R"), bounds);
 		rbutton->FlipImageH(true);
+		controls_.push_back(rbutton);
 	}
 
 	if (touch.touchAnalogStick.show) {
