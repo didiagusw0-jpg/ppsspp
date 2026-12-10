@@ -1,5 +1,8 @@
 name: Manual Generate Android APK
 on:
+  push:
+    branches:
+      - tekken6-edition
   workflow_dispatch:
     inputs:
 
