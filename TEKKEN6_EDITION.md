@@ -31,3 +31,12 @@ Dedicated Android build project for **Tekken 6 PSP USA (ULUS10466)**.
 - Standard Android build flavor restricted to ARM64.
 - Existing upstream manual APK workflow inspected; `NormalOptimized` is the intended build variant.
 - APK compilation and device testing have **not** started. User review/change window is required before compilation.
+
+
+## Native touch-control visual theme
+
+- Applied a dark graphite base tint (0x24242B) to native touch controls in `UI/GamepadEmu.cpp` and the touch-layout editor in `UI/TouchControlLayoutScreen.cpp`.
+- Applied a Tekken red pressed-state tint (0xD7193F) in the native touch-button renderer.
+- Kept the existing PSP button image IDs, draw geometry, touch bounds, hit testing, pointer handling, and control mapping unchanged.
+- `Core/ControlMapper.cpp` was not modified.
+- Not yet compiled or runtime-tested; visual contrast and touch behavior still require device testing.
