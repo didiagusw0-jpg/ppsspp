@@ -9,7 +9,6 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
-import java.io.FileNotFoundException;
 import java.util.Locale;
 
 /**
@@ -89,12 +88,26 @@ public class Tekken6LauncherActivity extends Activity {
             return;
         }
 
+        boolean persisted = false;
         try {
-            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            int grantedFlags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+            if (grantedFlags != 0) {
+                getContentResolver().takePersistableUriPermission(uri, grantedFlags);
+                persisted = true;
+            }
         } catch (SecurityException e) {
-            Log.w(TAG, "Provider did not grant persistent access; continuing with temporary access", e);
+            Log.w(TAG, "Provider did not grant persistent access; this selection will be used once", e);
         }
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_GAME_URI, uri.toString()).apply();
+
+        // Do not remember a URI unless Android confirmed a persistent read grant.
+        // A temporary grant is still forwarded to PpssppActivity for this launch.
+        SharedPreferences.Editor editor = getSharedPreferences(PREFS, MODE_PRIVATE).edit();
+        if (persisted) {
+            editor.putString(KEY_GAME_URI, uri.toString());
+        } else {
+            editor.remove(KEY_GAME_URI);
+        }
+        editor.apply();
         launchGame(uri);
     }
 
