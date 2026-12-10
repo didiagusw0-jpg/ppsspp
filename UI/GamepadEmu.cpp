@@ -228,6 +228,27 @@ bool BoolButton::Touch(const TouchInput &input) {
 	return retval;
 }
 
+void PSPButton::Draw(UIContext &dc) {
+	MultiTouchButton::Draw(dc);
+	float opacity = g_gamepadOpacity;
+	if (opacity <= 0.0f)
+		return;
+
+	if (accentImg_.isValid()) {
+		dc.Draw()->DrawImageRotated(accentImg_, bounds_.centerX(), bounds_.centerY(), scale_, 0.0f, colorAlpha(0xD7193F, opacity));
+	}
+	if (badgeImg_.isValid()) {
+		// Small PSP symbol badge sits at the upper-right edge without changing the hitbox.
+		const float badgeX = bounds_.centerX() + bounds_.w * 0.27f;
+		const float badgeY = bounds_.centerY() - bounds_.h * 0.27f;
+		const float badgeRadius = scale_ * 2.15f;
+		dc.Draw()->DrawRoundRect(badgeX - badgeRadius, badgeY - badgeRadius,
+			badgeX + badgeRadius, badgeY + badgeRadius, badgeRadius,
+			colorAlpha(0x7D101D, opacity * 0.96f));
+		dc.Draw()->DrawImageRotated(badgeImg_, badgeX, badgeY, scale_ * 0.34f, 0.0f, colorAlpha(0xFFFFFF, opacity));
+	}
+}
+
 bool PSPButton::Touch(const TouchInput &input) {
 	bool lastDown = pointerDownMask_ != 0;
 	bool retval = MultiTouchButton::Touch(input);
@@ -543,8 +564,10 @@ void PSPStick::Draw(UIContext &dc) {
 
 	const TouchControlConfig &config = g_Config.GetTouchControlsConfig(g_display.GetDeviceOrientation());
 
-	if (!config.bHideStickBackground)
+	if (!config.bHideStickBackground) {
 		dc.Draw()->DrawImage(bgImg_, stickX, stickY, 1.0f * scale_, colorBg, ALIGN_CENTER);
+		dc.Draw()->DrawImage(ImageID("I_T6_STICK_RING"), stickX, stickY, 1.0f * scale_, colorAlpha(0xD7193F, opacity * 0.88f), ALIGN_CENTER);
+	}
 	float headScale = stick_ ? config.fRightStickHeadScale : config.fLeftStickHeadScale;
 	if (dragPointerId_ != -1 && g_Config.iTouchButtonStyle == 2 && stickDownImg_ != stickImageIndex_)
 		dc.Draw()->DrawImage(stickDownImg_, stickX + dx * stick_size_ * scale_, stickY - dy * stick_size_ * scale_, 1.0f * scale_ * headScale, downBg, ALIGN_CENTER);
@@ -1049,9 +1072,9 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 	const ImageID stickImage = g_Config.iTouchButtonStyle ? ImageID("I_STICK_LINE") : ImageID("I_STICK");
 	const ImageID stickBg = g_Config.iTouchButtonStyle ? ImageID("I_STICK_BG_LINE") : ImageID("I_STICK_BG");
 
-	auto addPSPButton = [this, buttonLayoutParams](int buttonBit, const char *key, ImageID bgImg, ImageID bgDownImg, ImageID img, const ConfigTouchPos &touch, ButtonOffset off = { 0, 0 }) -> PSPButton * {
+	auto addPSPButton = [this, buttonLayoutParams](int buttonBit, const char *key, ImageID bgImg, ImageID bgDownImg, ImageID img, const ConfigTouchPos &touch, ButtonOffset off = { 0, 0 }, ImageID badgeImg = ImageID::invalid(), ImageID accentImg = ImageID::invalid()) -> PSPButton * {
 		if (touch.show) {
-			return Add(new PSPButton(buttonBit, key, bgImg, bgDownImg, img, touch.scale, buttonLayoutParams(touch, off)));
+			return Add(new PSPButton(buttonBit, key, bgImg, bgDownImg, img, touch.scale, buttonLayoutParams(touch, off), badgeImg, accentImg));
 		}
 		return nullptr;
 	};
@@ -1088,13 +1111,13 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 
 	// touchActionButtonCenter.show will always be true, since that's the default.
 	if (config.bShowTouchCircle)
-		addPSPButton(CTRL_CIRCLE, "Circle button", roundImage, ImageID("I_ROUND"), ImageID("I_CIRCLE"), config.touchActionButtonCenter, circleOffset);
+		addPSPButton(CTRL_CIRCLE, "Circle button", roundImage, ImageID("I_ROUND"), ImageID("I_T6_KICK_RIGHT"), config.touchActionButtonCenter, circleOffset, ImageID("I_CIRCLE"));
 	if (config.bShowTouchCross)
-		addPSPButton(CTRL_CROSS, "Cross button", roundImage, ImageID("I_ROUND"), ImageID("I_CROSS"), config.touchActionButtonCenter, crossOffset);
+		addPSPButton(CTRL_CROSS, "Cross button", roundImage, ImageID("I_ROUND"), ImageID("I_T6_KICK_LEFT"), config.touchActionButtonCenter, crossOffset, ImageID("I_CROSS"));
 	if (config.bShowTouchTriangle)
-		addPSPButton(CTRL_TRIANGLE, "Triangle button", roundImage, ImageID("I_ROUND"), ImageID("I_TRIANGLE"), config.touchActionButtonCenter, triangleOffset);
+		addPSPButton(CTRL_TRIANGLE, "Triangle button", roundImage, ImageID("I_ROUND"), ImageID("I_T6_PUNCH_RIGHT"), config.touchActionButtonCenter, triangleOffset, ImageID("I_TRIANGLE"));
 	if (config.bShowTouchSquare)
-		addPSPButton(CTRL_SQUARE, "Square button", roundImage, ImageID("I_ROUND"), ImageID("I_SQUARE"), config.touchActionButtonCenter, squareOffset);
+		addPSPButton(CTRL_SQUARE, "Square button", roundImage, ImageID("I_ROUND"), ImageID("I_T6_PUNCH_LEFT"), config.touchActionButtonCenter, squareOffset, ImageID("I_SQUARE"));
 
 	addPSPButton(CTRL_START, "Start button", rectImage, ImageID("I_RECT"), ImageID("I_START"), config.touchStartKey);
 	addPSPButton(CTRL_SELECT, "Select button", rectImage, ImageID("I_RECT"), ImageID("I_SELECT"), config.touchSelectKey);
@@ -1109,14 +1132,14 @@ GamepadEmuView::GamepadEmuView(const TouchControlConfig &config, float xres, flo
 		});
 	}
 
-	addPSPButton(CTRL_LTRIGGER, "Left shoulder button", shoulderImage, ImageID("I_SHOULDER"), ImageID("I_L"), config.touchLKey);
-	PSPButton *rTrigger = addPSPButton(CTRL_RTRIGGER, "Right shoulder button", shoulderImage, ImageID("I_SHOULDER"), ImageID("I_R"), config.touchRKey);
+	addPSPButton(CTRL_LTRIGGER, "Left shoulder button", shoulderImage, ImageID("I_SHOULDER"), ImageID("I_L"), config.touchLKey, { 0, 0 }, ImageID::invalid(), ImageID("I_T6_SHOULDER_ACCENT"));
+	PSPButton *rTrigger = addPSPButton(CTRL_RTRIGGER, "Right shoulder button", shoulderImage, ImageID("I_SHOULDER"), ImageID("I_R"), config.touchRKey, { 0, 0 }, ImageID::invalid(), ImageID("I_T6_SHOULDER_ACCENT"));
 	if (rTrigger)
 		rTrigger->FlipImageH(true);
 
 	if (config.touchDpad.show) {
 		const ImageID dirImage = g_Config.iTouchButtonStyle ? ImageID("I_DIR_LINE") : ImageID("I_DIR");
-		Add(new PSPDpad(dirImage, "D-pad", ImageID("I_DIR"), ImageID("I_ARROW"), config.touchDpad.scale, config.fDpadSpacing, buttonLayoutParams(config.touchDpad)));
+		Add(new PSPDpad(dirImage, "D-pad", ImageID("I_DIR"), ImageID("I_T6_ARROW_ACCENT"), config.touchDpad.scale, config.fDpadSpacing, buttonLayoutParams(config.touchDpad)));
 	}
 
 	if (config.touchAnalogStick.show)

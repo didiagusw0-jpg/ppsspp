@@ -50,6 +50,13 @@ struct ImageMeta {
 // However, some images are dual-used as general UI elemnts and also as custom button images. This is a problem. (I_ROTATE_LEFT, I_ROTATE_RIGHT, I_THREE_DOTS).
 // I've added shadows to most of those for now. See customKeyImages in GamepadEmu.h.
 static const ImageMeta g_uiImageIDs[] = {
+	{"I_T6_PUNCH_LEFT", true},
+	{"I_T6_PUNCH_RIGHT", true},
+	{"I_T6_KICK_LEFT", true},
+	{"I_T6_KICK_RIGHT", true},
+	{"I_T6_SHOULDER_ACCENT", false},
+	{"I_T6_ARROW_ACCENT", false},
+	{"I_T6_STICK_RING", false},
 	{"I_SOLIDWHITE", false},
 	{"I_CROSS", true},
 	{"I_CIRCLE", true},

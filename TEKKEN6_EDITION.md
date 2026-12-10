@@ -109,3 +109,11 @@ The launcher currently checks the selected file extension (.iso/.cso), not the i
 7. Record frame pacing, audio, heat, and crashes during a sustained session. Do not assume a fixed FPS or zero-lag result before this device test.
 
 Build workflow: `.github/workflows/manual_generate_apk.yml` is **workflow_dispatch-only** and has no push trigger. It produces an artifact named `android-NormalOptimized build` for the `NormalOptimized` input. A workflow dispatch must be initiated by an authorized GitHub Actions interface/API; the connected GitHub tools in this session expose workflow reads and reruns, but no workflow-dispatch action.
+
+
+## Integrated Tekken touch-control artwork (branch implementation)
+
+- Added dedicated atlas image IDs `I_T6_PUNCH_LEFT`, `I_T6_PUNCH_RIGHT`, `I_T6_KICK_LEFT`, and `I_T6_KICK_RIGHT` for the four face-button action illustrations. Existing PPSSPP `I_SQUARE`, `I_TRIANGLE`, `I_CROSS`, and `I_CIRCLE` images remain the small secondary glyph badges.
+- Added a Tekken-red shoulder accent to L/R controls, red direction accent artwork to the D-pad, and a red machined-ring accent to the analog stick background.
+- The additions use the existing atlas SVG and registered UI image IDs. The face-button renderer draws the base control first and then the small PSP glyph badge. No touch bounds, layout positions, scale values, pointer handling, or PSP control bit mappings were changed.
+- This is a source integration only. Compilation, SVG rasterization, rendering quality, and physical-device touch testing remain pending; do not describe the artwork as runtime-verified until the APK is built and tested.

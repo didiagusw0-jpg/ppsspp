@@ -103,14 +103,17 @@ private:
 
 class PSPButton : public MultiTouchButton {
 public:
-	PSPButton(int pspButtonBit, std::string_view key, ImageID bgImg, ImageID bgDownImg, ImageID img, float scale, UI::LayoutParams *layoutParams)
-		: MultiTouchButton(key, bgImg, bgDownImg, img, scale, layoutParams), pspButtonBit_(pspButtonBit) {
+	PSPButton(int pspButtonBit, std::string_view key, ImageID bgImg, ImageID bgDownImg, ImageID img, float scale, UI::LayoutParams *layoutParams, ImageID badgeImg = ImageID::invalid(), ImageID accentImg = ImageID::invalid())
+		: MultiTouchButton(key, bgImg, bgDownImg, img, scale, layoutParams), pspButtonBit_(pspButtonBit), badgeImg_(badgeImg), accentImg_(accentImg) {
 	}
 	bool Touch(const TouchInput &input) override;
+	void Draw(UIContext &dc) override;
 	bool IsDownVisually() const override;
 
 private:
 	int pspButtonBit_;
+	ImageID badgeImg_;
+	ImageID accentImg_;
 };
 
 class PSPDpad : public GamepadComponent {
