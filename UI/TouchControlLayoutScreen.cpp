@@ -124,27 +124,23 @@ public:
 		int centerY = bounds_.centerY();
 
 		float spacing = spacing_ * baseActionButtonSpacing * layoutAreaScale;
-		if (circleVisible_) {
-			dc.Draw()->DrawImageRotated(roundId_, centerX + spacing, centerY, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(circleId_,  centerX + spacing, centerY, scale_, 0, color, false);
-		}
-
-		if (crossVisible_) {
-			dc.Draw()->DrawImageRotated(roundId_, centerX, centerY + spacing, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(crossId_, centerX, centerY + spacing, scale_, 0, color, false);
-		}
-
-		if (triangleVisible_) {
-			float y = centerY - spacing;
-			y -= 2.8f * scale_;
-			dc.Draw()->DrawImageRotated(roundId_, centerX, centerY - spacing, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(triangleId_, centerX, y, scale_, 0, color, false);
-		}
-
-		if (squareVisible_) {
-			dc.Draw()->DrawImageRotated(roundId_, centerX - spacing, centerY, scale_, 0, colorBg, false);
-			dc.Draw()->DrawImageRotated(squareId_, centerX - spacing, centerY, scale_, 0, color, false);
-		}
+		auto drawFaceButton = [&](float x, float y, ImageID action, ImageID glyph) {
+			dc.Draw()->DrawImageRotated(roundId_, x, y, scale_, 0, colorBg, false);
+			dc.Draw()->DrawImageRotated(action, x, y, scale_, 0, color, false);
+			const float badgeX = x + 2.7f * scale_;
+			const float badgeY = y - 2.7f * scale_;
+			const float badgeRadius = 2.15f * scale_;
+			dc.Draw()->DrawRoundRect(badgeX - badgeRadius, badgeY - badgeRadius, badgeX + badgeRadius, badgeY + badgeRadius, badgeRadius, colorAlpha(0x7D101D, opacity * 0.96f));
+			dc.Draw()->DrawImageRotated(glyph, badgeX, badgeY, scale_ * 0.34f, 0, color, false);
+		};
+		if (circleVisible_)
+			drawFaceButton(centerX + spacing, centerY, ImageID("I_T6_KICK_RIGHT"), circleId_);
+		if (crossVisible_)
+			drawFaceButton(centerX, centerY + spacing, ImageID("I_T6_KICK_LEFT"), crossId_);
+		if (triangleVisible_)
+			drawFaceButton(centerX, centerY - spacing, ImageID("I_T6_PUNCH_RIGHT"), triangleId_);
+		if (squareVisible_)
+			drawFaceButton(centerX - spacing, centerY, ImageID("I_T6_PUNCH_LEFT"), squareId_);
 		scale_ = theScale_/layoutAreaScale;
 	};
 
@@ -263,7 +259,7 @@ public:
 			float angle = i * M_PI / 2;
 
 			dc.Draw()->DrawImageRotated(dirImage, x, y, scale_, angle + PI, colorBg, false);
-			dc.Draw()->DrawImageRotated(ImageID("I_ARROW"), x2, y2, scale_, angle + PI, color);
+			dc.Draw()->DrawImageRotated(ImageID("I_T6_ARROW_ACCENT"), x2, y2, scale_, angle + PI, color);
 		}
 		scale_ = theScale_ / layoutAreaScale;
 	}
@@ -297,6 +293,7 @@ public:
 		const ImageID stickBg = g_Config.iTouchButtonStyle ? ImageID("I_STICK_BG_LINE") : ImageID("I_STICK_BG");
 
 		dc.Draw()->DrawImage(stickBg, bounds_.centerX(), bounds_.centerY(), scale_, colorBg, ALIGN_CENTER);
+		dc.Draw()->DrawImage(ImageID("I_T6_STICK_RING"), bounds_.centerX(), bounds_.centerY(), scale_, colorAlpha(0xD7193F, opacity * 0.88f), ALIGN_CENTER);
 		dc.Draw()->DrawImage(stickImage, bounds_.centerX(), bounds_.centerY(), scale_ * spacing_, colorBg, ALIGN_CENTER);
 
 		scale_ = theScale_ / layoutAreaScale;
