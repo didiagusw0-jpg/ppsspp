@@ -47,8 +47,11 @@ public class Tekken6LauncherActivity extends Activity {
     }
 
     private boolean hasReadableGrant(Uri uri) {
-        try {
-            getContentResolver().openFileDescriptor(uri, "r").close();
+        try (android.os.ParcelFileDescriptor descriptor =
+                     getContentResolver().openFileDescriptor(uri, "r")) {
+            if (descriptor == null) {
+                throw new java.io.IOException("Provider returned no file descriptor");
+            }
             return true;
         } catch (Exception e) {
             Log.i(TAG, "Saved game is unavailable; requesting selection again", e);
