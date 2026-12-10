@@ -233,19 +233,20 @@ void PSPButton::Draw(UIContext &dc) {
 	float opacity = g_gamepadOpacity;
 	if (opacity <= 0.0f)
 		return;
+	const float drawScale = scale_ * ((IsDownVisually() && g_Config.iTouchButtonStyle != 2) ? TOUCH_SCALE_FACTOR : 1.0f);
 
 	if (accentImg_.isValid()) {
-		dc.Draw()->DrawImageRotated(accentImg_, bounds_.centerX(), bounds_.centerY(), scale_, 0.0f, colorAlpha(0xD7193F, opacity));
+		dc.Draw()->DrawImageRotated(accentImg_, bounds_.centerX(), bounds_.centerY(), drawScale, 0.0f, colorAlpha(0xD7193F, opacity));
 	}
 	if (badgeImg_.isValid()) {
 		// Small PSP symbol badge sits at the upper-right edge without changing the hitbox.
-		const float badgeX = bounds_.centerX() + bounds_.w * 0.27f;
-		const float badgeY = bounds_.centerY() - bounds_.h * 0.27f;
-		const float badgeRadius = scale_ * 2.15f;
+		const float badgeX = bounds_.centerX() + bounds_.w * 0.27f * (drawScale / scale_);
+		const float badgeY = bounds_.centerY() - bounds_.h * 0.27f * (drawScale / scale_);
+		const float badgeRadius = drawScale * 2.15f;
 		dc.Draw()->DrawRoundRect(badgeX - badgeRadius, badgeY - badgeRadius,
 			badgeX + badgeRadius, badgeY + badgeRadius, badgeRadius,
 			colorAlpha(0x7D101D, opacity * 0.96f));
-		dc.Draw()->DrawImageRotated(badgeImg_, badgeX, badgeY, scale_ * 0.34f, 0.0f, colorAlpha(0xFFFFFF, opacity));
+		dc.Draw()->DrawImageRotated(badgeImg_, badgeX, badgeY, drawScale * 0.34f, 0.0f, colorAlpha(0xFFFFFF, opacity));
 	}
 }
 

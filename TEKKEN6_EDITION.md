@@ -121,3 +121,5 @@ Build workflow: `.github/workflows/manual_generate_apk.yml` is **workflow_dispat
 - The touch-layout editor preview now uses the same four action illustrations and small PSP glyph badges as the runtime face buttons; its D-pad arrow accents and analog ring also match the runtime design. Runtime and editor preview now share the new atlas IDs. Shoulder accents are applied by the runtime PSPButton renderer; the editor's shoulder preview remains the original L/R symbol on the graphite shoulder until its preview renderer is extended.
 
 - Completed the touch-layout editor's L/R shoulder preview accent as well, so the red shoulder trim is visible both in gameplay controls and while arranging the layout.
+
+- Final visual pass: the PSP glyph badge and shoulder accent now follow the existing pressed-button scale behavior, while remaining decorative only. D-pad accent arrow orientation was aligned with PPSSPP's existing left-pointing arrow asset and its existing rotation logic.
