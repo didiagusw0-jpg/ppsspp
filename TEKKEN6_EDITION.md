@@ -90,3 +90,22 @@ The user approved extending the Tekken visual identity beyond the four face butt
 - Perbaikan diterapkan pada `Tekken6LauncherActivity.java`: URI hanya disimpan untuk peluncuran berikutnya jika `takePersistableUriPermission()` berhasil. Jika provider hanya memberi akses sementara, URI tetap diteruskan untuk sesi saat ini tetapi tidak disimpan sebagai pilihan permanen.
 - Commit perbaikan: `7ee4ec7210db058a84a67bcd05e1c0c181293c6d`.
 - Belum dikompilasi atau diuji pada perangkat. Kegagalan persistent permission, grant sementara, dan pemanggilan ulang saat emulator hidup tetap memerlukan pengujian nyata.
+
+
+## Target ISO and first-device test
+
+The user's reference image identifies the intended test image as **Tekken 6 (USA), ULUS10466 v1.00**, ISO, approximately **816 MB**. The image is a reference only; the ISO itself is not stored in this repository and must be selected from device storage through the Android document picker.
+
+The launcher currently checks the selected file extension (.iso/.cso), not the internal PSP game ID. Therefore ULUS10466 is the intended test target, not an enforced runtime restriction.
+
+### First APK test checklist
+
+1. Install the Normal ARM64 APK on the Redmi Note 15 4G (Android 16).
+2. Open the app and select the user's Tekken 6 USA ISO (ULUS10466).
+3. Confirm the game starts on first launch and after closing/reopening the app.
+4. Confirm the saved document permission remains valid; if the provider does not grant persistent access, confirm the launcher asks for the ISO again.
+5. Test launching when PPSSPP is already running, then test portrait/landscape behavior and return from the game.
+6. Test touch controls (D-pad, analog, L/R, □ △ × ○) for visual alignment and unchanged input mapping.
+7. Record frame pacing, audio, heat, and crashes during a sustained session. Do not assume a fixed FPS or zero-lag result before this device test.
+
+Build workflow: `.github/workflows/manual_generate_apk.yml` is **workflow_dispatch-only** and has no push trigger. It produces an artifact named `android-NormalOptimized build` for the `NormalOptimized` input. A workflow dispatch must be initiated by an authorized GitHub Actions interface/API; the connected GitHub tools in this session expose workflow reads and reruns, but no workflow-dispatch action.
