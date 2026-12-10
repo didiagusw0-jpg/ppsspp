@@ -63,3 +63,21 @@ The user approved extending the Tekken visual identity beyond the four face butt
 - Verify atlas IDs, rasterization bounds, draw order, opacity/pressed states, and editor preview before considering the visual implementation complete.
 - This is a design specification only; new action artwork has not yet been integrated, and no APK build or device test has been run.
 
+
+
+## Audit tambahan launcher dan kontrol (10 Desember 2026)
+
+- Launcher menyimpan URI dokumen yang dipilih dan meneruskan URI sebagai data Intent ke `PpssppActivity`.
+- `PpssppActivity.onCreate()` membaca URI awal melalui `parseIntent(getIntent())` dan mendaftarkan URI shortcut melalui `ContentUri.queueShortcutUri()`. Jalur ini konsisten dengan mekanisme URI PPSSPP yang sudah ada; tetap perlu uji runtime pada Android 16.
+- Pemeriksaan ulang grant tersimpan kini memakai try-with-resources dan menangani kemungkinan provider mengembalikan file descriptor null.
+- Pemeriksaan file launcher saat ini hanya berdasarkan ekstensi ISO/CSO. Belum ada pemeriksaan Game ID ULUS10466, jadi launcher belum membatasi pilihan hanya ke Tekken 6.
+- Activity emulator tetap memakai `singleInstance`; jalur startup dari launcher memakai Intent baru dan diproses di `onCreate`. Jalur pemanggilan ulang ketika instance sudah hidup belum diuji pada perangkat.
+- Belum ada bukti build Gradle sukses, APK, uji SAF pada perangkat, atau uji performa/gameplay.
+
+## Pekerjaan yang masih terbuka
+
+1. Integrasi artwork aksi empat tombol ke atlas dan renderer tanpa mengubah input, mapping, posisi, ukuran, atau hitbox.
+2. Aksen visual D-pad, L/R, dan analog; verifikasi tampilan editor layout.
+3. Validasi launcher terhadap ISO/CSO yang dipilih dan alur grant URI pada perangkat Android 16.
+4. Audit ikon aplikasi, packaging normal ARM64, dan konfigurasi build.
+5. Jalankan build debug ARM64, perbaiki error kompilasi, lalu checkpoint pre-build/test kepada pengguna sebelum menyerahkan APK.
