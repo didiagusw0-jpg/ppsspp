@@ -87,7 +87,7 @@ float GamepadGetOpacity() {
 }
 
 static u32 GetButtonColor() {
-	return g_Config.iTouchButtonStyle != 0 ? 0xFFFFFF : 0xc0b080;
+	return 0x24242B;  // Tekken 6 Edition: dark graphite button base.
 }
 
 GamepadComponent::GamepadComponent(std::string_view key, UI::LayoutParams *layoutParams) : UI::View(layoutParams), key_(key) {}
@@ -193,7 +193,7 @@ void MultiTouchButton::Draw(UIContext &dc) {
 	}
 
 	uint32_t colorBg = colorAlpha(GetButtonColor(), opacity);
-	uint32_t downBg = colorAlpha(0xFFFFFF, opacity * 0.5f);
+	uint32_t downBg = colorAlpha(0xD7193F, opacity * 0.72f);  // Tekken red pressed state.
 	uint32_t color = colorAlpha(0xFFFFFF, opacity);
 
 	if (IsDownVisually() && g_Config.iTouchButtonStyle == 2) {
