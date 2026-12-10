@@ -30,7 +30,7 @@ Dedicated Android build project for **Tekken 6 PSP USA (ULUS10466)**.
 - Dedicated launcher activity added for first-run ISO/CSO selection and remembered launch.
 - Standard Android build flavor restricted to ARM64.
 - Existing upstream manual APK workflow inspected; `NormalOptimized` is the intended build variant.
-- APK compilation and device testing have **not** started. User review/change window is required before compilation.
+- APK compilation and device testing have **not** started. The workflow is manual-only; select branch `tekken6-edition` in GitHub Actions and run `NormalOptimized`. The branch-specific workflow file is not on the repository default branch, so a push trigger in this branch alone cannot reliably start the workflow. The connected GitHub tool exposes workflow-run reads but not the workflow-dispatch write operation.
 
 
 ## Native touch-control visual theme
