@@ -114,6 +114,7 @@ public class Tekken6LauncherActivity extends Activity {
     private void launchGame(Uri uri) {
         Intent game = new Intent(this, PpssppActivity.class);
         game.setData(uri);
+        game.putExtra(PpssppActivity.SHORTCUT_EXTRA_KEY, uri.toString());
         game.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         game.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(game);
