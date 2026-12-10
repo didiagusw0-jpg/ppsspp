@@ -40,3 +40,26 @@ Dedicated Android build project for **Tekken 6 PSP USA (ULUS10466)**.
 - Kept the existing PSP button image IDs, draw geometry, touch bounds, hit testing, pointer handling, and control mapping unchanged.
 - `Core/ControlMapper.cpp` was not modified.
 - Not yet compiled or runtime-tested; visual contrast and touch behavior still require device testing.
+
+## Expanded Tekken touch-control design brief (approved direction)
+
+The user approved extending the Tekken visual identity beyond the four face buttons. This section records the intended design before asset implementation:
+
+### Face buttons
+- Keep each original PSP face-button glyph visible as a small secondary mark at the top edge of its circular button border.
+- Main center artwork communicates the action: left punch for Square, right punch for Triangle, left kick for Cross, and right kick for Circle.
+- Use a consistent fighting-game illustration language: high-contrast monochrome action silhouettes, restrained impact marks, graphite surfaces, metallic dark edging, and Tekken red accents.
+- Preserve distinct button identities and avoid clutter that could reduce legibility at mobile touch sizes.
+
+### D-pad, L/R, and analog
+- D-pad: retain the four directional arrows and their existing geometry; add only subtle graphite/metal bevel treatment and restrained red directional accents.
+- L/R: retain the L and R labels and shoulder-button shape; add a slim red edge/indicator and dark metallic finish.
+- Analog: retain the original stick cap, ring, center, and touch geometry; add a dark machined-ring treatment with a small red position marker/accent. No decorative overlay may obscure the stick center or movement direction.
+- Do not change control mapping, touch bounds, pointer handling, layout positions, or sizing.
+
+### Implementation constraints
+- The current atlas loads named SVG shapes from the existing UI image source; new artwork must be integrated through the supported atlas/image-ID path, not added as an unused standalone SVG.
+- Keep the original PPSSPP glyphs available as secondary face-button marks.
+- Verify atlas IDs, rasterization bounds, draw order, opacity/pressed states, and editor preview before considering the visual implementation complete.
+- This is a design specification only; new action artwork has not yet been integrated, and no APK build or device test has been run.
+
