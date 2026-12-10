@@ -93,6 +93,7 @@ protected:
 	bool lastVertical_ = false;
 	bool confirmedTemporary_ = false;
 	bool searchChanged_ = false;
+	bool autoLaunchRecentGame_ = false;
 	std::string searchFilter_;
 
 	friend class RemoteISOBrowseScreen;
