@@ -10,8 +10,10 @@ Dedicated Android build project for **Tekken 6 PSP USA (ULUS10466)**.
 ## Project rules
 - Based on upstream PPSSPP; keep emulator core changes to a minimum.
 - Keep the user's legally dumped game image outside the APK and outside this repository.
-- First launch should guide the user to select their own Tekken 6 ISO/CSO through Android's Storage Access Framework.
-- Persist the selected document URI permission and launch that game on later starts.
+- First launch opens Android's Storage Access Framework picker for the user's own ISO/CSO.
+- The selected document URI is stored locally and its persistable read permission is requested.
+- Later launches reuse the stored URI when it is still readable; otherwise the picker is shown again.
+- The selected URI is passed to the existing PPSSPP activity and ContentUri grant handling.
 - Preserve PPSSPP save data, save states, input customization, and settings wherever possible.
 - Do not claim performance targets until tested on the target device.
 
@@ -21,7 +23,11 @@ Dedicated Android build project for **Tekken 6 PSP USA (ULUS10466)**.
 - Region: USA
 - Game ID: ULUS10466
 
-## Build status
+## Current implementation status
 - Dedicated branch: `tekken6-edition`
-- Android app branding started.
-- Native single-game launch flow, application identity, ARM64 build workflow, and device testing remain to be implemented.
+- Android app branding and separate application ID configured.
+- Landscape orientation configured.
+- Dedicated launcher activity added for first-run ISO/CSO selection and remembered launch.
+- Standard Android build flavor restricted to ARM64.
+- Existing upstream manual APK workflow inspected; `NormalOptimized` is the intended build variant.
+- APK compilation and device testing have **not** started. User review/change window is required before compilation.
