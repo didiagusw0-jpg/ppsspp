@@ -36,39 +36,25 @@ jobs:
         run: |
           echo "count=$(git tag -l 'v[0-9]*' | wc -l | tr -d ' ')" >> $GITHUB_OUTPUT
 
-      - name: Fetch upstream tags # required for git describe to return a valid version and to preevnt androidGitVersion from crashing on a new fork
+      - name: Fetch upstream tags # required for git describe to return a valid version
         if: steps.valid-tags.outputs.count == '0'
         run: |
-          # TODO: should try to fetch tags from whereever this repo was forked from before fetching from official repo
-          git remote add upstream https://github.com/hrydgard/ppsspp.git # fetching from official repo as a fallback
+          # Fetch official PPSSPP tags as a fallback for this fork.
+          git remote add upstream https://github.com/hrydgard/ppsspp.git
           git fetch --deepen=15000 --no-recurse-submodules --tags --force upstream || exit 0
-        
+
       - name: Setup JDK
         uses: actions/setup-java@v6.3.0
         with:
           distribution: 'temurin'
           java-version: '17'
           cache: 'gradle'
-        
-      #- name: Setup SDK # gradlew will install SDK automatically, thus this step not needed
-      #  uses: android-actions/setup-android@v3
-          
-      #- name: Setup NDK # gradle will install NDK (side by side) automatically, thus explictly seting up NDK here will cause not enough storage issue when building debug variant
-      #  uses: nttld/setup-ndk@v1
-      #  with:
-      #    ndk-version: r21e
 
-      - name: Test androidGitVersion
-        run: |
-          echo "count=${{steps.valid-tags.outputs.count}}"
-          gradle --quiet androidGitVersion
-      
+      # This fork calculates its Android version directly in android/build.gradle.kts.
+      # The old androidGitVersion task was removed, so do not invoke it here.
       - name: Assemble APK
         run: ./gradlew assemble${{ inputs.buildVariant || 'NormalOptimized' }} --stacktrace
-      
-      #- name: Gradle Test
-      #  run: bash ./gradlew test${{ github.event.inputs.buildVariant }}UnitTest --stacktrace
-      
+
       - name: Package build
         run: |
           find . -name "*.apk"
