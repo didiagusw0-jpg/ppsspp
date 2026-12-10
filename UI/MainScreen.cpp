@@ -584,6 +584,18 @@ void MainScreen::update() {
 	UIScreen::update();
 	UpdateUIState(UISTATE_MENU);
 
+	// This dedicated build resumes the most recently launched game on a fresh
+	// app start. RecentFiles is populated asynchronously during config loading,
+	// so wait until it has a valid entry before making the one-shot decision.
+	if (!autoLaunchRecentGame_ && g_recentFiles.HasAny()) {
+		autoLaunchRecentGame_ = true;
+		auto recent = g_recentFiles.GetRecentFiles();
+		if (!recent.empty()) {
+			LaunchFile(screenManager(), this, Path(recent.front()));
+			return;
+		}
+	}
+
 	if (searchChanged_) {
 		for (auto browser : gameBrowsers_) {
 			if (browser->GetVisibility() == UI::V_VISIBLE) {
