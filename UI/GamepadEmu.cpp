@@ -213,24 +213,34 @@ void MultiTouchButton::Draw(UIContext &dc) {
 		}
 	}
 
+	// Full-size imported action artwork already contains its own circular frame,
+	// PlayStation symbol, and illustration. Draw it as one image so scaling never
+	// separates the symbol from the artwork or adds a second button background.
+	const bool fullActionArtwork =
+		img_ == ImageID("I_SKIN_CIRCLE") ||
+		img_ == ImageID("I_SKIN_SQUARE") ||
+		img_ == ImageID("I_SKIN_TRIANGLE") ||
+		img_ == ImageID("I_SKIN_CROSS");
+
 	uint32_t colorBg = colorAlpha(GetButtonColor(), opacity);
 	uint32_t downBg = colorAlpha(0xFFFFFF, opacity * 0.5f);
 	uint32_t color = colorAlpha(GamepadGetTouchIconColor(img_), opacity);
 
-	if (IsDownVisually() && g_Config.iTouchButtonStyle == 2) {
-		if (bgImg_ != bgDownImg_)
-			dc.Draw()->DrawImageRotated(bgDownImg_, bounds_.centerX(), bounds_.centerY(), scale, bgAngle_ * (M_PI * 2 / 360.0f), downBg, flipImageH_);
+	if (!fullActionArtwork) {
+		if (IsDownVisually() && g_Config.iTouchButtonStyle == 2) {
+			if (bgImg_ != bgDownImg_)
+				dc.Draw()->DrawImageRotated(bgDownImg_, bounds_.centerX(), bounds_.centerY(), scale, bgAngle_ * (M_PI * 2 / 360.0f), downBg, flipImageH_);
+		}
+		dc.Draw()->DrawImageRotated(bgImg_, bounds_.centerX(), bounds_.centerY(), scale, bgAngle_ * (M_PI * 2 / 360.0f), colorBg, flipImageH_);
 	}
-
-	dc.Draw()->DrawImageRotated(bgImg_, bounds_.centerX(), bounds_.centerY(), scale, bgAngle_ * (M_PI * 2 / 360.0f), colorBg, flipImageH_);
 
 	float x = bounds_.centerX();
 	float y = bounds_.centerY();
-	// Hack round the fact that the center of the rectangular picture the triangle is contained in
-	// is not at the "weight center" of the triangle. Same for fast-forward.
-	if (img_ == ImageID("I_TRIANGLE"))
+	// Keep imported full-button artwork centered; its symbol is part of the image.
+	// The legacy triangle/fast-forward optical offsets apply only to stock glyphs.
+	if (!fullActionArtwork && img_ == ImageID("I_TRIANGLE"))
 		y -= 2.8f * scale;
-	if (img_ == ImageID("I_FAST_FORWARD_LINE"))
+	if (!fullActionArtwork && img_ == ImageID("I_FAST_FORWARD_LINE"))
 		x += 2.0f * scale;
 	dc.Draw()->DrawImageRotated(img_, x, y, scale, angle_ * (M_PI * 2 / 360.0f), color);
 }
